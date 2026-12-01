@@ -34,7 +34,7 @@ def main():
     check_outputs('study/witness_coverage.py', 'study/witness-results-v1.json', ('--legacy',))
     for script in ['tests/workflow.py', 'tests/draft_workflow.py', 'tests/notes_roundtrip.py',
                    'tests/distinctions.py', 'tests/receiver_bench.py', 'tests/notation.py', 'tests/local_study.py', 'tests/input_receipts.py',
-                   'tests/reciprocal_transfer.py']:
+                   'tests/reciprocal_transfer.py', 'next-trial/test_case_commit.py']:
         subprocess.run([*PYTHON, script], cwd=ROOT, check=True)
     for script in ['bench/notation.py', 'bench/toon.py']:
         subprocess.run([*PYTHON, script, '--check'], cwd=ROOT, check=True)
