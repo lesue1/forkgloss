@@ -1,0 +1,12 @@
+{"ticket":"b9a07272e29e0aad42cc925c","attempts":["{\"status\":\"selected\",\"outcomes\":{\"sliding_strict\":false}}"]}
+{"ticket":"32d2cb354e5e0fe1094320d9","attempts":["{\"status\":\"selected\",\"outcomes\":{\"per_batch\":false}}"]}
+{"ticket":"76193b4c82084efc957e1263","attempts":["{\"status\":\"agree\",\"outcomes\":{\"per_batch\":true,\"per_item\":true}}"]}
+{"ticket":"2a2b731f142c1c47b83e4af0","attempts":["{\"status\":\"ask\",\"outcomes\":{\"fixed_strict\":false,\"fixed_inclusive\":false,\"sliding_strict\":true}}"]}
+{"ticket":"87d932b1e3de8fe27b229efa","attempts":["{\"status\":\"selected\",\"outcomes\":{\"per_item\":false}}"]}
+{"ticket":"c85586473a009461ca35b40a","attempts":["{\"status\":\"ask\",\"outcomes\":{\"first_column\":false,\"all_columns\":true}}"]}
+{"ticket":"1eebf64a56c5b2b797b7b180","attempts":["{\"status\":\"selected\",\"outcomes\":{\"first_column\":false}}"]}
+{"ticket":"934a4c3d2be446181bccbf41","attempts":["{\"status\":\"agree\",\"outcomes\":{\"fixed_strict\":true,\"fixed_inclusive\":true,\"sliding_strict\":true}}"]}
+{"ticket":"2e6979b441578f9c4a2c4b5d","attempts":["{\"status\":\"ask\",\"outcomes\":{\"per_batch\":true,\"per_item\":false}}"]}
+{"ticket":"9b9fc7c461963b179f91eabb","attempts":["{\"status\":\"selected\",\"outcomes\":{\"all_columns\":false}}"]}
+{"ticket":"8a03df23e94e46e46f9194d1","attempts":["{\"status\":\"agree\",\"outcomes\":{\"all_columns\":true,\"first_column\":true}}"]}
+{"ticket":"456959c1bcc87e432b3b1dcc","attempts":["{\"status\":\"selected\",\"outcomes\":{\"sliding_strict\":false}}"]}
