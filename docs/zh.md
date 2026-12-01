@@ -53,3 +53,7 @@ python handoff.py witness examples/headers.handoff.json examples/scenarios.json 
 ## 核对便签正文和机器记录
 
 用 `python export_note.py inspect portable.md --repo examples/repo` 分别检查正文、嵌入记录和当前仓库。例如有人只改了可见的预算，输出会给出 `body: changed`，恢复会提示正文校验失败。换行符从 LF 换为 Windows 的 CRLF 仍可正常恢复。旧便签只有机器记录校验，会标为 `unverified_legacy`；若接手流程要求正文也可核验，可在 `recover` 后加 `--require-body`。校验值与便签一起保存，验证作者身份另需可信来源。
+
+## 两种规则写法实测
+
+同一条规则可以写成 `sum(sizes) + header <= cap`。在相同的 18 条无历史观察的完整提示上，o200k_base 对精确自然语言、带前缀规则的 JSON、带算式的 JSON 分别计出 3,812、5,763、5,253 个文本 token。两组共 36 条提示都可以逆向恢复原文。实验覆盖语法和输入长度，算式版本的模型答题准确率仍待独立测试。运行 `python bench/notation.py --check` 可离线验证语料和字节数。[实验说明和完整数据](../bench/README.md#how-much-does-executable-notation-cost)

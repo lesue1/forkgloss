@@ -13,3 +13,7 @@ The prototype uses whole-file digests, bounded natural-number expressions and ha
 ## 2026-12-01 · Select a replayable set of observations
 
 An open handoff may carry up to sixteen candidates. The first disagreeing Boolean observation can leave several candidates with the same prediction. Add an optional batch operation that reports coverage of candidate pairs and preserves ambiguity outside the sample. Keep the existing single-witness command and wire format. A scan checks pinned files once per invocation against a stable checkout.
+
+## 2026-12-01 · Test readable arithmetic before changing the wire format
+
+The same rule tree can render as prefix arrays or ordinary arithmetic. Both carry the candidate descriptions and reading guide in the [paired prompt experiment](../bench/README.md#how-much-does-executable-notation-cost). Infix reduced measured text tokens on this corpus and precise prose remained shorter. Keep the infix parser experimental until independent receivers show a practical benefit. Keep both the prompt receipts and the original pilot answers for comparison.
