@@ -1,0 +1,52 @@
+{
+  "version": "handoff/0.1",
+  "selection": null,
+  "goal": "判断同票价的同行乘客能否在预算内购买这一班车。",
+  "quote": "预算最多 600 元。先看一个人出行。",
+  "inputs": {
+    "budget": "nat",
+    "fare": "nat",
+    "travelers": "pos"
+  },
+  "question": "600 元是整单的上限，还是每位乘客的上限？",
+  "files": {},
+  "candidates": [
+    {
+      "id": "per_order",
+      "label": "全单共用预算",
+      "expr": [
+        "le",
+        [
+          "mul",
+          [
+            "var",
+            "fare"
+          ],
+          [
+            "var",
+            "travelers"
+          ]
+        ],
+        [
+          "var",
+          "budget"
+        ]
+      ]
+    },
+    {
+      "id": "per_person",
+      "label": "每人分别计预算",
+      "expr": [
+        "le",
+        [
+          "var",
+          "fare"
+        ],
+        [
+          "var",
+          "budget"
+        ]
+      ]
+    }
+  ]
+}

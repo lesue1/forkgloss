@@ -1,0 +1,68 @@
+{
+  "version": "handoff/0.1",
+  "selection": null,
+  "goal": "Decide whether a given nonempty group of records fits in one batch.",
+  "quote": "Include header bytes in the limit. The 4-byte record with a 2-byte header fits under 10.",
+  "inputs": {
+    "cap": "nat",
+    "header": "nat",
+    "sizes": "nats1"
+  },
+  "question": "Is the header charged once per output batch or once per record?",
+  "files": {
+    "more_itertools/more.py": "1bdc5f323ea18906436a42268b942d5b4d15ac8b3ff17c1211a59fb192fa068e"
+  },
+  "candidates": [
+    {
+      "id": "per_batch",
+      "label": "Charge one header per batch",
+      "expr": [
+        "le",
+        [
+          "add",
+          [
+            "sum",
+            "sizes"
+          ],
+          [
+            "var",
+            "header"
+          ]
+        ],
+        [
+          "var",
+          "cap"
+        ]
+      ]
+    },
+    {
+      "id": "per_item",
+      "label": "Charge one header per record",
+      "expr": [
+        "le",
+        [
+          "add",
+          [
+            "sum",
+            "sizes"
+          ],
+          [
+            "mul",
+            [
+              "var",
+              "header"
+            ],
+            [
+              "count",
+              "sizes"
+            ]
+          ]
+        ],
+        [
+          "var",
+          "cap"
+        ]
+      ]
+    }
+  ]
+}
