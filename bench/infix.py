@@ -1,19 +1,20 @@
-"""An experimental text projection of the seven handoff/0.1 expression nodes."""
+"""An experimental text projection of Forkgloss predicate expressions."""
 import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from handoff import MAX, expression, nat
+from handoff import MAX, VERSIONS, expression, nat, require
 
-SYMBOLS = {'le': '<=', 'add': '+', 'mul': '*'}
-PRECEDENCE = {'le': 1, 'add': 2, 'mul': 3}
+SYMBOLS = {'lt': '<', 'le': '<=', 'add': '+', 'mul': '*'}
+PRECEDENCE = {'lt': 1, 'le': 1, 'add': 2, 'mul': 3}
 TOKEN = re.compile(r'[ \t\r\n]+|<=|[+*()]|[0-9]+|[a-z][a-z0-9_]*|.', re.DOTALL)
 IDENTIFIER = re.compile(r'[a-z][a-z0-9_]{0,39}')
 
 
-def format_predicate(tree, types):
-    if expression(tree, types)[0] != 'bool':
+def format_predicate(tree, types, version='handoff/0.1'):
+    require(version in VERSIONS, 'unsupported version')
+    if expression(tree, types, version=version)[0] != 'bool':
         raise ValueError('expected a Boolean predicate')
 
     def render(node, minimum):
@@ -80,15 +81,17 @@ class Parser:
         return left
 
 
-def parse_predicate(source, types):
+def parse_predicate(source, types, version='handoff/0.1'):
+    require(version in VERSIONS, 'unsupported version')
     if not isinstance(source, str):
         raise ValueError('expected predicate text')
     parser = Parser(source)
     left = parser.arithmetic(0, 0)
-    parser.take('<=')
+    comparator = 'lt' if parser.token == '<' else 'le'
+    parser.take(SYMBOLS[comparator])
     right = parser.arithmetic(0, 0)
     if parser.token is not None:
         raise ValueError('unexpected trailing token')
-    tree = ['le', left, right]
-    expression(tree, types)
+    tree = [comparator, left, right]
+    expression(tree, types, version=version)
     return tree

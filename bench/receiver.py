@@ -30,7 +30,7 @@ SOURCE = {
     'batch': ('headers.handoff.json', {
         'per_batch': 'The sum of all sizes plus one header must be at most cap.',
         'per_item': 'The sum of all sizes plus a header for each record must be at most cap.'}),
-    'cache': ('cache.handoff.json', {
+    'cache': ('cache.v1.handoff.json', {
         'fixed_strict': 'An entry hits when age is strictly less than ttl.',
         'fixed_inclusive': 'An entry hits when age is at most ttl.',
         'sliding_strict': 'An entry hits when idle is strictly less than ttl.'}),
