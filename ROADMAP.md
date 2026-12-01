@@ -1,9 +1,10 @@
 # Roadmap
 
-| Stage | Deliverable | Evidence for moving on |
+| Stage | Deliverable | Evidence or decision criterion |
 | --- | --- | --- |
-| Available | Offline predicates, evidence pins, portable notes, two interpreters, draft review and a six-condition receiver trial | Cross-runtime conformance and reproduction from a clean checkout |
-| Next | More held-out, redistributable cases from code maintenance | Show which mistakes a witness detects that the same receiver misses with a strong prose handoff |
-| Research | Candidate extraction from noisy issue or session text | Measure omitted interpretations and false agreement, including when the correct interpretation is absent |
-| Format experiments | Compare prose, compact JSON, TOON and OpenCheckpoint under equivalent access to evidence | Include writing, parsing, rule prompts and retries in the cost |
-| Broader language | New domains, richer predicates and cross-provider evaluation | Add features when a new task cannot be expressed reliably with existing constructs |
+| Available | Open decisions, explicit selection, repository pins, distinguishing examples, local patch drafts and portable Markdown | [Specification](docs/spec.md), [786 cross-runtime cases](results.json), [upstream patch replay](study/patch-results.json) |
+| Available | Dynamic and bound-input MCP tools with an offline receipt verifier | [Native tool calls on a real iterator](bench/tool-study.md), including a wrong-width call with a coincidentally correct verdict |
+| Measured | Matched prose, compact JSON, executable notation and TOON, including per-prompt reading instructions | [Reproducible sizes by tokenizer](bench/README.md), [252 archived local responses](https://lesue1.github.io/forkgloss/receiver-lab.html) |
+| Next | Independent writer-to-receiver transfers on new, redistributable maintenance decisions | Test which interpretations writers omit, whether receivers actually invoke tools and whether a correct receipt changes the resulting patch |
+| Research | Cross-provider comparison with separately authorized model access | [Prospective protocol](next-trial/protocol.md). Include full writer, receiver, retry and tool costs and report misses alongside successes |
+| Broader language | Predicates or domains required by real decisions | Add a construct when an existing rule fails on a supported input and both interpreters can agree on its semantics |
