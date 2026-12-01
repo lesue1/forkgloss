@@ -11,6 +11,10 @@ VERSIONS = ("handoff/0.1", "handoff/0.2")
 MAX = 2**31 - 1
 NAME = re.compile(r"[a-z][a-z0-9_]{0,39}")
 PART = re.compile(r"[A-Za-z0-9_.-]+")
+# Exact wire profile shared with the JavaScript SDK.
+NONBLANK = re.compile(r"[^\u0009-\u000d\u001c-\u0020\u0085\u00a0\u1680"
+                      r"\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]")
+SURROGATE = re.compile(r"[\ud800-\udfff]")
 
 
 def require(condition, message):
@@ -23,7 +27,8 @@ def shape(obj, keys):
 
 
 def text(value):
-    require(type(value) is str and value.strip(), "expected nonblank text")
+    require(type(value) is str and NONBLANK.search(value), "expected nonblank text")
+    require(not SURROGATE.search(value), "expected Unicode scalar text")
 
 
 def nat(value):

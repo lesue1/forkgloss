@@ -1,7 +1,7 @@
 // Node SDK for receiving a local-draft/0.1 envelope written by the Python writer.
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
-import {validate} from './handoff.mjs';
+import {validate, validateText} from './handoff.mjs';
 import {evaluateRepository} from './repo.mjs';
 
 function requireValue(ok, message) {
@@ -12,9 +12,6 @@ function exactKeys(record, keys) {
     && Object.keys(record).length===keys.length && keys.every(key=>Object.hasOwn(record,key)),
     'invalid object fields');
 }
-function nonblank(value) {
-  requireValue(typeof value==='string' && value.trim().length>0,'expected nonblank text');
-}
 
 export function reviewDraft(draft, repo, decision=null) {
   exactKeys(draft,['version','handoff','assumption','witness','patch']);
@@ -22,11 +19,11 @@ export function reviewDraft(draft, repo, decision=null) {
   const pack=validate(draft.handoff);
   requireValue(pack.selection===null,'expected the original open decision');
   exactKeys(draft.assumption,['id','reason']);
-  nonblank(draft.assumption.reason);
+  validateText(draft.assumption.reason);
   const assumed=draft.assumption.id;
   requireValue(pack.candidates.some(c=>c.id===assumed),'unknown assumed candidate');
   exactKeys(draft.patch,['sha256','text']);
-  nonblank(draft.patch.text);
+  validateText(draft.patch.text);
   requireValue(createHash('sha256').update(draft.patch.text,'utf8').digest('hex')===draft.patch.sha256,'patch checksum mismatch');
   exactKeys(draft.witness,['input','outcomes']);
   const result=evaluateRepository(pack,draft.witness.input,repo);

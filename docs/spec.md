@@ -11,6 +11,8 @@ A document represents **one binary decision on a particular input**. Its wire fo
 | candidates | Ordered list of 1–16 objects carrying unique id, human label and Boolean expr. An open decision requires at least two candidates. |
 | selection | null for an open question, or a candidate id and nonblank statement in an object. The select command creates a new value from an open decision. Authorization to supply a human clarification belongs to the host. |
 
+Text fields contain Unicode scalar values. A lone surrogate in a JSON escape is invalid. Nonblank text must contain at least one code point outside the following set: U+0009–000D, U+001C–0020, U+0085, U+00A0, U+1680, U+2000–200A, U+2028, U+2029, U+202F, U+205F, U+3000 and U+FEFF. This freezes the treatment of whitespace, the four ASCII information separators and the byte-order mark within a string across runtimes. Validation retains the original string, including leading and trailing characters, combining marks, and line endings. The same definition applies to draft reasons and patch text.
+
 Objects use exactly the declared fields. Emit unique JSON member names. Callers loading data from untrusted producers should use a duplicate-detecting wire parser if that distinction matters. The prototype CLIs use their standard runtime parsers; duplicate JSON fields are outside the conformance corpus. Literals and supplied numeric values must be integers from 0 to 2³¹−1. Intermediate arithmetic has the same bound. Exceeding it raises an error. A scalar type can be `nat` or positive `pos`; arrays of natural numbers can be `nats` or nonempty `nats1`. Constraints on the domain must be expressed explicitly by the author.
 
 | Node | Result |

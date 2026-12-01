@@ -82,4 +82,6 @@ Qwen2.5-0.5B 和 SmolLM2-360M 各自对 18 道题的六种写法作答。216 次
 
 ## 安装到自己的项目
 
-在应用的 Python 虚拟环境中运行 `python -m pip install /path/to/forkgloss`，即可通过 `from forkgloss import evaluate` 调用解释器。Node 项目可以先在源码目录运行 `npm pack`，再从应用目录运行 `npm install /path/to/forkgloss-0.2.0.tgz`。两个 SDK 都支持核对仓库文件并返回需要澄清的输入。源码包可直接本地安装。[Python 和 JavaScript 示例](../README.md#use-forkgloss-in-another-project)
+在应用的 Python 虚拟环境中运行 `python -m pip install /path/to/forkgloss`，即可通过 `from forkgloss import evaluate` 调用解释器。Node 项目可以先在源码目录运行 `npm pack`，再从应用目录运行 `npm install /path/to/forkgloss-0.2.1.tgz`。两个 SDK 都支持核对仓库文件并返回需要澄清的输入。源码包可直接本地安装。[Python 和 JavaScript 示例](../README.md#use-forkgloss-in-another-project)
+
+也可以在 [GitHub Releases](https://github.com/lesue1/forkgloss/releases) 下载安装包。SDK 0.2.1 统一了两端对空白字段的判断，308 项跨语言检查覆盖中文、emoji、组合附加符、换行和异常代理码位。

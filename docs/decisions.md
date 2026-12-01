@@ -33,3 +33,7 @@ The dynamic MCP pilot recorded a correct-looking verdict for the wrong width. Ad
 ## 2026-12-01 · Keep a no-note control for cross-model transfers
 
 The new local writer-to-receiver trial found two correct Qwen answers with no note. None of the twelve actual handoffs repaired an incorrect control answer. Treat a correct final answer as a handoff gain only when the paired no-note control missed it. Evaluate future cases with an independently chosen continuation and a patch-level outcome. [Paired results](../next-trial/local-study.md)
+
+## Freeze the text validation rules across SDKs
+
+Python and JavaScript disagreed on six single-character requirements under their runtime trim rules. The validation profile now rejects fields made entirely of the protocol's blank characters and rejects isolated UTF-16 surrogates. Valid strings pass through unchanged. The Unicode suite covers quote, label, clarification, goal, question, draft reason and patch text. [Wire profile](spec.md) · [Regression corpus](../tests/text_interop.py)
