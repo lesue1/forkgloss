@@ -1,0 +1,87 @@
+{
+  "controls_matching_real_iterators": 6,
+  "cases": 6,
+  "models": {
+    "qwen": {
+      "text": {
+        "requested": 6,
+        "completed": 6,
+        "request_errors": 0,
+        "calls_generated": 0,
+        "requests_with_calls": 0,
+        "rejected_calls": 0,
+        "mcp_errors": 0,
+        "mcp_results": 0,
+        "matching_tool_inputs": 0,
+        "matching_tool_judgments": 0,
+        "verified_tool_exact": 0,
+        "direct_valid": 0,
+        "direct_exact": 0,
+        "relayed_exact": 0,
+        "input_tokens": 1026,
+        "output_tokens": 374,
+        "truncated": 0
+      },
+      "tool_offered": {
+        "requested": 6,
+        "completed": 6,
+        "request_errors": 0,
+        "calls_generated": 6,
+        "requests_with_calls": 6,
+        "rejected_calls": 0,
+        "mcp_errors": 2,
+        "mcp_results": 4,
+        "matching_tool_inputs": 3,
+        "matching_tool_judgments": 4,
+        "verified_tool_exact": 3,
+        "direct_valid": 0,
+        "direct_exact": 0,
+        "relayed_exact": 3,
+        "input_tokens": 2016,
+        "output_tokens": 213,
+        "truncated": 0
+      }
+    },
+    "smollm2": {
+      "text": {
+        "requested": 6,
+        "completed": 6,
+        "request_errors": 0,
+        "calls_generated": 0,
+        "requests_with_calls": 0,
+        "rejected_calls": 0,
+        "mcp_errors": 0,
+        "mcp_results": 0,
+        "matching_tool_inputs": 0,
+        "matching_tool_judgments": 0,
+        "verified_tool_exact": 0,
+        "direct_valid": 0,
+        "direct_exact": 0,
+        "relayed_exact": 0,
+        "input_tokens": 1092,
+        "output_tokens": 150,
+        "truncated": 0
+      },
+      "tool_offered": {
+        "requested": 6,
+        "completed": 6,
+        "request_errors": 0,
+        "calls_generated": 0,
+        "requests_with_calls": 0,
+        "rejected_calls": 0,
+        "mcp_errors": 0,
+        "mcp_results": 0,
+        "matching_tool_inputs": 0,
+        "matching_tool_judgments": 0,
+        "verified_tool_exact": 0,
+        "direct_valid": 0,
+        "direct_exact": 0,
+        "relayed_exact": 0,
+        "input_tokens": 1092,
+        "output_tokens": 150,
+        "truncated": 0
+      }
+    }
+  },
+  "log_sha256": "a76a4ee0cb23003a7b9a6a7ca34bd965b203b8b47a109b8039a199bd33575423"
+}
