@@ -29,3 +29,7 @@ The public cache example allows any age up to 2³¹−1. The old encoding of a s
 ## 2026-12-01 · Let a host bind the request a receiver evaluates
 
 The dynamic MCP pilot recorded a correct-looking verdict for the wrong width. Add an optional host-bound input snapshot, return the exact file hashes and support offline receipt verification. Keep dynamic input evaluation for exploration. In the registered follow-up, verified Qwen results changed from 3/6 to 6/6 on the same six cases. SmolLM2 still made zero calls. [Raw calls, limitations and paired results](../bench/tool-study.md#binding-the-input-at-the-host)
+
+## 2026-12-01 · Keep a no-note control for cross-model transfers
+
+The new local writer-to-receiver trial found two correct Qwen answers with no note. None of the twelve actual handoffs repaired an incorrect control answer. Treat a correct final answer as a handoff gain only when the paired no-note control missed it. Evaluate future cases with an independently chosen continuation and a patch-level outcome. [Paired results](../next-trial/local-study.md)
