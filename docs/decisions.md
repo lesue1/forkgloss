@@ -25,3 +25,7 @@ Two independent small CPU receivers exposed an output-contract failure across al
 ## 2026-12-01 · Add native strict comparison in handoff/0.2
 
 The public cache example allows any age up to 2³¹−1. The old encoding of a strict boundary added one to the age and overflowed at that input. Add `lt` to the two runtimes, with an explicit document version, and use it in the current cache handoff. The 0.1 fixture and its historical token and witness measurements remain replayable. The conformance suite now includes strict and inclusive behavior at the integer limit.
+
+## 2026-12-01 · Let a host bind the request a receiver evaluates
+
+The dynamic MCP pilot recorded a correct-looking verdict for the wrong width. Add an optional host-bound input snapshot, return the exact file hashes and support offline receipt verification. Keep dynamic input evaluation for exploration. In the registered follow-up, verified Qwen results changed from 3/6 to 6/6 on the same six cases. SmolLM2 still made zero calls. [Raw calls, limitations and paired results](../bench/tool-study.md#binding-the-input-at-the-host)

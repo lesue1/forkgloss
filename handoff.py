@@ -128,8 +128,8 @@ def evaluate(pack, inputs, repo):
     return _evaluate_inputs(pack, inputs)
 
 
-def _evaluate_inputs(pack, inputs):
-    schema = pack["inputs"]
+def validate_inputs(schema, inputs):
+    """Check supplied values against a validated schema and return the missing names."""
     require(type(inputs) is dict and not (inputs.keys() - schema.keys()), "unknown input field")
     for name, value in inputs.items():
         if schema[name] in ("nat", "pos"):
@@ -140,7 +140,12 @@ def _evaluate_inputs(pack, inputs):
             require(schema[name] != "nats1" or value, "expected nonempty array")
             for element in value:
                 nat(element)
-    missing = sorted(schema.keys() - inputs.keys())
+    return sorted(schema.keys() - inputs.keys())
+
+
+def _evaluate_inputs(pack, inputs):
+    schema = pack["inputs"]
+    missing = validate_inputs(schema, inputs)
     if missing:
         return {"status": "need_input", "fields": missing}
     selected = pack["selection"]

@@ -1,5 +1,6 @@
 """Check discovery, tool results and changing evidence through a real MCP subprocess."""
 import asyncio
+import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -48,7 +49,29 @@ async def run():
                                ('distinguish_cases', {'scenarios':scenarios})]:
                 status = await call(name, **args)
                 assert status == {'status':'review_evidence','files':[changed]}
-        print('Verified three tools over MCP stdio, including case disagreement and live evidence drift.')
+        shutil.copyfile(EX / 'repo' / changed, repo / changed)
+        input_file = repo / 'request.json'
+        original = json.dumps(scenarios[1],ensure_ascii=False).encode() + b'\r\n'
+        input_file.write_bytes(original)
+        bound = StdioServerParameters(command=sys.executable,args=[*params.args,'--input',str(input_file)],cwd=str(repo))
+        async with Client(bound) as client:
+            tools = {t.name:t for t in (await client.list_tools()).tools}
+            assert set(tools) == {'read_handoff','evaluate_current_input'}
+            assert not tools['evaluate_current_input'].input_schema.get('properties')
+            receipt = (await client.call_tool('evaluate_current_input',{})).structured_content
+            assert receipt['input_sha256'] == hashlib.sha256(original).hexdigest()
+            assert receipt['handoff_sha256'] == hashlib.sha256(handoff.read_bytes()).hexdigest()
+            assert receipt['inputs'] == scenarios[1] and receipt['result']['status'] == 'ask'
+            input_file.write_text(json.dumps(scenarios[0]),encoding='utf-8')
+            again = await client.call_tool('evaluate_current_input',{})
+            assert again.structured_content == receipt
+            substitute = await client.call_tool('evaluate_current_input',{'inputs':scenarios[0]})
+            assert substitute.is_error or substitute.structured_content == receipt
+            (repo / changed).write_bytes(b'changed again')
+            stale = (await client.call_tool('evaluate_current_input',{})).structured_content
+            assert stale['input_sha256'] == receipt['input_sha256']
+            assert stale['result'] == {'status':'review_evidence','files':[changed]}
+        print('Verified dynamic and bound MCP tools, input snapshots and live evidence drift.')
 
 
 if __name__ == '__main__':

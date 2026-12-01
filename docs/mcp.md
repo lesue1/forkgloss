@@ -41,3 +41,19 @@ Ask the assistant to call `read_handoff`, then `evaluate_handoff` with `{"inputs
 The transport smoke test uses the [official Python client and server SDK](https://github.com/modelcontextprotocol/python-sdk). A particular assistant's choice to call a tool is a separate behavior to measure.
 
 A compatibility check with the official 1.29.0 client negotiated protocol version `2025-11-25`, discovered all three tools and received the same `ask` result from the 2.3.0 server. The current CI job runs the pinned 2.3.0 client and server over stdio.
+
+## Bind a particular request
+
+In the [tool-choice study](../bench/tool-study.md), a receiver copied width 1 as width 5. Both widths happened to return the same judgment on that input. A host with the original input can make that class of mistake detectable and avoid copying values through the model.
+
+Add `--input /absolute/path/to/forkgloss/examples/changed.json` to the example server arguments. The bound session offers `read_handoff()` and `evaluate_current_input()`. The latter takes no arguments. Its receipt contains `handoff_sha256`, `input_sha256`, the parsed `inputs` and the interpreter `result`. Each digest covers the exact file bytes loaded at startup, including line endings. The server keeps both snapshots for its lifetime and rechecks the pinned repository evidence on each call. Missing fields in an otherwise valid input produce `need_input`. A new input or handoff needs a new bound session.
+
+A consumer can compare both hashes to its original files, then replay the input if it needs to verify the result. The receipt has no signature. Dynamic scenario exploration remains available when the host launches without `--input`.
+
+To verify a saved structured result, run the command below using the files the host originally intended. `receipt.json` contains the structured result from `evaluate_current_input`. This command uses the standard library.
+
+```sh
+python mcp_server.py --handoff examples/headers.handoff.json --repo examples/repo --input examples/changed.json --verify-receipt receipt.json
+```
+
+Exit 0 reports `verified` and the replayed result. Exit 2 reports `binding_mismatch` with the differing binding fields, `review_evidence` with the changed repository paths, or `result_mismatch` with the replayed judgment. An invalid receipt or unreadable file exits 1. A verified `need_input` receipt still requires the missing inputs.
