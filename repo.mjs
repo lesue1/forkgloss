@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
-import {validate, evaluate} from './handoff.mjs';
+import {validate, evaluate, distinguish} from './handoff.mjs';
 
-export function evaluateRepository(pack, inputs, repo) {
+function observeRepository(pack, repo) {
   validate(pack);
   const root=fs.realpathSync(repo);
   if (!fs.statSync(root).isDirectory()) throw new Error('repository must be a directory');
@@ -18,5 +18,13 @@ export function evaluateRepository(pack, inputs, repo) {
       if (!(err instanceof Error) || !err.code) throw err;
     }
   }
-  return evaluate(pack, inputs, digests);
+  return digests;
+}
+
+export function evaluateRepository(pack, inputs, repo) {
+  return evaluate(pack, inputs, observeRepository(pack, repo));
+}
+
+export function distinguishRepository(pack, scenarios, repo) {
+  return distinguish(pack, scenarios, observeRepository(pack, repo));
 }

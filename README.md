@@ -11,7 +11,7 @@ Suppose a user says to include a two-byte header in a ten-byte limit. One four-b
 | One 4-byte record | 6 bytes, fits | 6 bytes, fits | `agree` for this input |
 | Two 4-byte records | 10 bytes, fits | 12 bytes, too large | `ask`, with the question and both results |
 
-[Try the budget handoff](https://lesue1.github.io/forkgloss/offline-handoff.html) · [Replay the code patch](https://lesue1.github.io/forkgloss/draft-review.html) · [中文指南](docs/zh.md)
+[Try the witness lab](https://lesue1.github.io/forkgloss/witness-lab.html) · [Budget handoff](https://lesue1.github.io/forkgloss/offline-handoff.html) · [Code patch replay](https://lesue1.github.io/forkgloss/draft-review.html) · [中文指南](docs/zh.md)
 
 ## Run it in a minute
 
@@ -30,6 +30,23 @@ node cli.mjs examples/headers.handoff.json examples/changed.json examples/repo
 ```
 
 To try the browser demo, open [offline-handoff.html](offline-handoff.html) from your checkout. Switch from one passenger to two to see the interpretations diverge. A second [interactive replay](draft-review.html) shows an actual code patch and the input that distinguishes four output rows from five.
+
+## Which examples should travel with a handoff?
+
+A ten-second cache can expire at the boundary, just after it, or ten seconds after the last read. One yes/no test can separate at most two groups. Forkgloss can inspect a supplied sample, choose examples that expose its distinct behaviors and list candidates that still look identical.
+
+```sh
+python handoff.py distinguish examples/cache.handoff.json examples/cache.scenarios.json --repo .
+node cli.mjs distinguish examples/cache.handoff.json examples/cache.scenarios.json .
+```
+
+| What the receiver gets in this authored example | Inputs sent | Candidate pairs separated | Handoff + inputs, UTF-8 bytes |
+| --- | ---: | ---: | ---: |
+| All supplied observations | 4 | 3/3 | 907 |
+| First disagreement | 1 | 2/3 | 820 |
+| Selected witnesses | 2 | 3/3 | 849 |
+
+The receiver can replay the two inputs on the same handoff. Both files use compact JSON for this measurement. The byte counts exclude the optional diagnostic report. [Reproduce the comparison](study/witness_coverage.py) or [try removing an observation](https://lesue1.github.io/forkgloss/witness-lab.html).
 
 ## Hand off real work
 

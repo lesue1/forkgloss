@@ -21,19 +21,22 @@ def main():
     for script, expected_path in [
         ('tests/conformance.py', 'results.json'),
         ('tests/patch_replay.py', 'study/patch-results.json'),
+        ('study/witness_coverage.py', 'study/witness-results.json'),
         ('evidence/opencheckpoint/recompute.py', 'evidence/opencheckpoint/derived.json'),
     ]:
         check_outputs(script, expected_path)
-    for script in ['tests/workflow.py', 'tests/draft_workflow.py', 'tests/notes_roundtrip.py']:
+    for script in ['tests/workflow.py', 'tests/draft_workflow.py', 'tests/notes_roundtrip.py',
+                   'tests/distinctions.py']:
         subprocess.run([*PYTHON, script], cwd=ROOT, check=True)
-    for script in ['tests/demo-smoke.mjs', 'tests/draft-demo-smoke.mjs']:
+    for script in ['tests/demo-smoke.mjs', 'tests/draft-demo-smoke.mjs', 'tests/witness-demo-smoke.mjs']:
         subprocess.run(['node', script], cwd=ROOT, check=True)
-    for builder, html in [('docs/build_demo.py', 'offline-handoff.html'),
-                          ('docs/build_draft_demo.py', 'draft-review.html')]:
-        expected = (ROOT / html).read_bytes()
+    for builder, pages in [('docs/build_demo.py', ['offline-handoff.html', 'witness-lab.html']),
+                           ('docs/build_draft_demo.py', ['draft-review.html'])]:
+        expected = {name: (ROOT / name).read_bytes() for name in pages}
         subprocess.run([*PYTHON, builder], cwd=ROOT, check=True)
-        if (ROOT / html).read_bytes() != expected:
-            raise ValueError(f'{html} needs regenerating')
+        for name in pages:
+            if (ROOT / name).read_bytes() != expected[name]:
+                raise ValueError(f'{name} needs regenerating')
     print('All offline checks passed.')
 
 

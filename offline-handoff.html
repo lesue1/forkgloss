@@ -73,11 +73,19 @@ function validate(pack) {
   return pack;
 }
 
+function staleFiles(pack, observedFiles) {
+  insist(object(observedFiles),'expected repository digest map');
+  return Object.keys(pack.files).filter(k => !Object.hasOwn(observedFiles,k) || observedFiles[k] !== pack.files[k]).sort();
+}
+
 function evaluate(pack,inputs,observedFiles = {}) {
   validate(pack);
-  insist(object(observedFiles),'expected repository digest map');
-  const stale = Object.keys(pack.files).filter(k => !Object.hasOwn(observedFiles,k) || observedFiles[k] !== pack.files[k]).sort();
+  const stale = staleFiles(pack, observedFiles);
   if (stale.length) return {status:'review_evidence',files:stale};
+  return evaluateInputs(pack, inputs);
+}
+
+function evaluateInputs(pack, inputs) {
   insist(object(inputs) && Object.keys(inputs).every(k => Object.hasOwn(pack.inputs,k)),'unknown input field');
   for (const [name,value] of Object.entries(inputs)) {
     if (['nat','pos'].includes(pack.inputs[name])) {
@@ -95,6 +103,55 @@ function evaluate(pack,inputs,observedFiles = {}) {
   const verdicts=new Set(Object.values(outcomes));
   if (verdicts.size===1) return {status:pack.selection===null?'agree':'selected',value:[...verdicts][0],outcomes};
   return {status:'ask',question:pack.question,outcomes};
+}
+
+function distinguish(pack, scenarios, observedFiles = {}) {
+  validate(pack);
+  insist(pack.selection === null, 'distinguish requires an open decision');
+  insist(Array.isArray(scenarios) && scenarios.length >= 1 && scenarios.length <= 4096, 'expected 1–4096 scenarios');
+  const stale = staleFiles(pack, observedFiles);
+  if (stale.length) return {status: 'review_evidence', files: stale};
+  const predictions = [];
+  for (const [index, inputs] of scenarios.entries()) {
+    const result = evaluateInputs(pack, inputs);
+    if (result.status === 'need_input') return {index, ...result};
+    predictions.push(result.outcomes);
+  }
+  const ids = pack.candidates.map(candidate => candidate.id);
+  const total = ids.length * (ids.length - 1) / 2;
+  let groups = [ids];
+  let separated = 0;
+  const witnesses = [];
+  while (separated < total) {
+    let bestGain = 0;
+    let bestIndex = -1;
+    for (const [index, outcomes] of predictions.entries()) {
+      let gain = 0;
+      for (const group of groups) {
+        const positives = group.reduce((count, id) => count + Number(outcomes[id]), 0);
+        gain += positives * (group.length - positives);
+      }
+      if (gain > bestGain) {
+        bestGain = gain;
+        bestIndex = index;
+      }
+    }
+    if (bestIndex === -1) break;
+    const outcomes = predictions[bestIndex];
+    witnesses.push({index: bestIndex, inputs: scenarios[bestIndex], outcomes});
+    separated += bestGain;
+    const refined = [];
+    for (const group of groups) {
+      for (const value of [false, true]) {
+        const part = group.filter(id => outcomes[id] === value);
+        if (part.length > 1) refined.push(part);
+      }
+    }
+    groups = refined;
+  }
+  groups.sort((a, b) => ids.indexOf(a[0]) - ids.indexOf(b[0]));
+  return {status: 'sample_coverage', checked: scenarios.length, total_pairs: total,
+    separated_pairs: separated, witnesses, unresolved_groups: groups};
 }
 
 function select(pack,id,statement) {

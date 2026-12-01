@@ -121,6 +121,10 @@ def evaluate(pack, inputs, repo):
     stale = audit(pack["files"], repo)
     if stale:
         return {"status": "review_evidence", "files": stale}
+    return _evaluate_inputs(pack, inputs)
+
+
+def _evaluate_inputs(pack, inputs):
     schema = pack["inputs"]
     require(type(inputs) is dict and not (inputs.keys() - schema.keys()), "unknown input field")
     for name, value in inputs.items():
@@ -152,11 +156,61 @@ def witness(pack, scenarios, repo):
     validate(pack)
     require(pack["selection"] is None, "witness search requires an open decision")
     require(type(scenarios) is list and len(scenarios) > 0, "expected nonempty scenario list")
+    stale = audit(pack["files"], repo)
+    if stale:
+        return {"index": 0, "inputs": scenarios[0], "status": "review_evidence", "files": stale}
     for index, inputs in enumerate(scenarios):
-        result = evaluate(pack, inputs, repo)
+        result = _evaluate_inputs(pack, inputs)
         if result["status"] != "agree":
             return {"index": index, "inputs": inputs, **result}
     return {"status": "no_witness_in_sample", "checked": len(scenarios)}
+
+
+def distinguish(pack, scenarios, repo):
+    """Select scenarios that separate every distinguishable candidate pair in the sample."""
+    validate(pack)
+    require(pack["selection"] is None, "distinguish requires an open decision")
+    require(type(scenarios) is list and 1 <= len(scenarios) <= 4096, "expected 1–4096 scenarios")
+    stale = audit(pack["files"], repo)
+    if stale:
+        return {"status": "review_evidence", "files": stale}
+    ids = [item["id"] for item in pack["candidates"]]
+    predictions = []
+    for index, inputs in enumerate(scenarios):
+        result = _evaluate_inputs(pack, inputs)
+        if result["status"] == "need_input":
+            return {"index": index, **result}
+        predictions.append(result["outcomes"])
+
+    groups = [ids]
+    witnesses = []
+    total = len(ids) * (len(ids) - 1) // 2
+    separated = 0
+    while separated < total:
+        best_gain = 0
+        best_index = None
+        for index, outcomes in enumerate(predictions):
+            gain = 0
+            for group in groups:
+                positives = sum(outcomes[cid] for cid in group)
+                gain += positives * (len(group) - positives)
+            if gain > best_gain:
+                best_gain, best_index = gain, index
+        if best_index is None:
+            break
+        outcomes = predictions[best_index]
+        witnesses.append({"index": best_index, "inputs": scenarios[best_index], "outcomes": outcomes})
+        separated += best_gain
+        refined = []
+        for group in groups:
+            for value in (False, True):
+                part = [cid for cid in group if outcomes[cid] == value]
+                if len(part) > 1:
+                    refined.append(part)
+        groups = refined
+    groups.sort(key=lambda group: ids.index(group[0]))
+    return {"status": "sample_coverage", "checked": len(scenarios), "total_pairs": total,
+            "separated_pairs": separated, "witnesses": witnesses, "unresolved_groups": groups}
 
 
 def select(pack, candidate_id, statement):
@@ -175,10 +229,12 @@ def main():
     run.add_argument("pack")
     run.add_argument("inputs", help="input JSON file")
     run.add_argument("--repo", required=True)
-    probe = sub.add_parser("witness")
-    probe.add_argument("pack")
-    probe.add_argument("scenarios", help="ordered JSON array of input objects")
-    probe.add_argument("--repo", required=True)
+    for name, help_text in [("witness", "find the first disagreement"),
+                            ("distinguish", "cover the candidate pairs that differ in a sample")]:
+        probe = sub.add_parser(name, help=help_text)
+        probe.add_argument("pack")
+        probe.add_argument("scenarios", help="ordered JSON array of input objects")
+        probe.add_argument("--repo", required=True)
     choose = sub.add_parser("select")
     choose.add_argument("pack")
     choose.add_argument("candidate")
@@ -191,6 +247,8 @@ def main():
         result = evaluate(pack, read(args.inputs), args.repo)
     elif args.cmd == "witness":
         result = witness(pack, read(args.scenarios), args.repo)
+    elif args.cmd == "distinguish":
+        result = distinguish(pack, read(args.scenarios), args.repo)
     elif args.cmd == "select":
         result = select(pack, args.candidate, args.statement)
     else:
