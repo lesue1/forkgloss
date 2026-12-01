@@ -27,12 +27,14 @@ def main():
         ('bench/shape_score.py', 'bench/shape-results.json'),
         ('bench/tool_score.py', 'bench/tool-results.json'),
         ('bench/bound_score.py', 'bench/bound-results.json'),
+        ('next-trial/local_score.py', 'next-trial/local-results.json'),
         ('evidence/opencheckpoint/recompute.py', 'evidence/opencheckpoint/derived.json'),
     ]:
         check_outputs(script, expected_path)
     check_outputs('study/witness_coverage.py', 'study/witness-results-v1.json', ('--legacy',))
     for script in ['tests/workflow.py', 'tests/draft_workflow.py', 'tests/notes_roundtrip.py',
-                   'tests/distinctions.py', 'tests/receiver_bench.py', 'tests/notation.py', 'tests/local_study.py', 'tests/input_receipts.py']:
+                   'tests/distinctions.py', 'tests/receiver_bench.py', 'tests/notation.py', 'tests/local_study.py', 'tests/input_receipts.py',
+                   'tests/reciprocal_transfer.py']:
         subprocess.run([*PYTHON, script], cwd=ROOT, check=True)
     for script in ['bench/notation.py', 'bench/toon.py']:
         subprocess.run([*PYTHON, script, '--check'], cwd=ROOT, check=True)

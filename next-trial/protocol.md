@@ -1,6 +1,6 @@
 # Proposed paired cross-provider study
 
-This design has no published results. Use the three public issue threads listed in study/source-manifest.json at their recorded revisions. Give the writer the original thread, then give an independent receiver its handoff and a previously hidden continuation probe. The receiver sees neither the source thread nor the answer key.
+The proposed hosted-provider comparison has no published results. A [separate local two-family pilot](local-study.md) uses these cases and includes no-handoff controls. Use the three public issue threads listed in study/source-manifest.json at their recorded revisions. Give the writer the original thread, then give an independent receiver its handoff and a previously hidden continuation probe. The receiver sees neither the source thread nor the answer key.
 
 Cross the two writer families and two formats (ordinary prose and a JSON object with observed behavior, unresolved choices, a discriminating example and task status). Use a shared word limit. Three sources, two directions and two formats produce twelve writer/reader pairs. Freeze the prompts, model revisions, rates, stopping rules and cases before collecting outcomes.
 

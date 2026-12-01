@@ -1,0 +1,154 @@
+{
+  "writers": {
+    "qwen": {
+      "prose": {
+        "written": 3,
+        "within_budget": 0,
+        "words": 222,
+        "truncated": 0,
+        "input_tokens": 1254,
+        "output_tokens": 311,
+        "latency_ms": 14342
+      },
+      "json": {
+        "written": 3,
+        "within_budget": 2,
+        "words": 174,
+        "truncated": 1,
+        "input_tokens": 1305,
+        "output_tokens": 370,
+        "latency_ms": 15595,
+        "valid_four_field_json": 0
+      }
+    },
+    "smollm2": {
+      "prose": {
+        "written": 3,
+        "within_budget": 1,
+        "words": 249,
+        "truncated": 0,
+        "input_tokens": 1366,
+        "output_tokens": 349,
+        "latency_ms": 14994
+      },
+      "json": {
+        "written": 3,
+        "within_budget": 2,
+        "words": 105,
+        "truncated": 0,
+        "input_tokens": 1429,
+        "output_tokens": 150,
+        "latency_ms": 10561,
+        "valid_four_field_json": 0
+      }
+    }
+  },
+  "receivers": {
+    "qwen": {
+      "no_note": {
+        "answered": 3,
+        "valid": 3,
+        "correct": 2,
+        "truncated": 0,
+        "input_tokens": 341,
+        "output_tokens": 23,
+        "latency_ms": 2746
+      },
+      "prose": {
+        "answered": 3,
+        "valid": 3,
+        "correct": 1,
+        "truncated": 0,
+        "input_tokens": 649,
+        "output_tokens": 24,
+        "latency_ms": 3812,
+        "gained_vs_no_note": 0,
+        "lost_vs_no_note": 1
+      },
+      "json": {
+        "answered": 3,
+        "valid": 3,
+        "correct": 2,
+        "truncated": 0,
+        "input_tokens": 462,
+        "output_tokens": 23,
+        "latency_ms": 2857,
+        "gained_vs_no_note": 0,
+        "lost_vs_no_note": 0
+      }
+    },
+    "smollm2": {
+      "no_note": {
+        "answered": 3,
+        "valid": 3,
+        "correct": 0,
+        "truncated": 0,
+        "input_tokens": 382,
+        "output_tokens": 12,
+        "latency_ms": 2412
+      },
+      "prose": {
+        "answered": 3,
+        "valid": 3,
+        "correct": 0,
+        "truncated": 0,
+        "input_tokens": 686,
+        "output_tokens": 17,
+        "latency_ms": 3918,
+        "gained_vs_no_note": 0,
+        "lost_vs_no_note": 0
+      },
+      "json": {
+        "answered": 3,
+        "valid": 3,
+        "correct": 0,
+        "truncated": 0,
+        "input_tokens": 759,
+        "output_tokens": 12,
+        "latency_ms": 4409,
+        "gained_vs_no_note": 0,
+        "lost_vs_no_note": 0
+      }
+    }
+  },
+  "strict_correct_by_issue": {
+    "1357": {
+      "qwen": {
+        "no_note": true,
+        "prose": true,
+        "json": true
+      },
+      "smollm2": {
+        "no_note": false,
+        "prose": false,
+        "json": false
+      }
+    },
+    "1268": {
+      "qwen": {
+        "no_note": false,
+        "prose": false,
+        "json": false
+      },
+      "smollm2": {
+        "no_note": false,
+        "prose": false,
+        "json": false
+      }
+    },
+    "1336": {
+      "qwen": {
+        "no_note": true,
+        "prose": false,
+        "json": true
+      },
+      "smollm2": {
+        "no_note": false,
+        "prose": false,
+        "json": false
+      }
+    }
+  },
+  "withheld_writer_texts": 4,
+  "log_sha256": "4d520f71cc067015e626e2813c3d123c7b6d4b69bca3a4c56a04b1a538d5f500"
+}
