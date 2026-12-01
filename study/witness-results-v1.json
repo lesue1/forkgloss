@@ -1,0 +1,26 @@
+{
+  "fixture": "authored cache expiry example",
+  "available_inputs": 4,
+  "total_pairs": 3,
+  "shared_handoff_json_bytes": 789,
+  "strategies": {
+    "all_observations": {
+      "sent_inputs": 4,
+      "separated_pairs": 3,
+      "input_json_bytes": 118,
+      "handoff_plus_input_bytes": 907
+    },
+    "first_disagreement": {
+      "sent_inputs": 1,
+      "separated_pairs": 2,
+      "input_json_bytes": 31,
+      "handoff_plus_input_bytes": 820
+    },
+    "pair_coverage": {
+      "sent_inputs": 2,
+      "separated_pairs": 3,
+      "input_json_bytes": 60,
+      "handoff_plus_input_bytes": 849
+    }
+  }
+}

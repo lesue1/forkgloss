@@ -1,4 +1,5 @@
 """Compare three offline ways to forward inputs from the constructed cache fixture."""
+import argparse
 from itertools import combinations
 import json
 from pathlib import Path
@@ -13,11 +14,11 @@ def wire_size(value):
     return len(json.dumps(value, ensure_ascii=False, separators=(',', ':')).encode('utf-8'))
 
 
-def measure():
+def measure(legacy=False):
     def load(path):
         return json.loads((ROOT / 'examples' / path).read_text(encoding='utf-8'))
 
-    pack = load('cache.handoff.json')
+    pack = load('cache.v1.handoff.json' if legacy else 'cache.handoff.json')
     sample = load('cache.scenarios.json')
     first = witness(pack, sample, ROOT)
     report = distinguish(pack, sample, ROOT)
@@ -39,4 +40,6 @@ def measure():
 
 
 if __name__ == '__main__':
-    print(json.dumps(measure(), indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--legacy', action='store_true', help='replay the original 0.1 fixture')
+    print(json.dumps(measure(parser.parse_args().legacy), indent=2))
