@@ -31,14 +31,14 @@ def prompt(pack, index):
             "for the goal on this input. Status is agree if all results match and ask otherwise.")
 
 
-async def relay(client, message):
+async def relay(client, message, name='evaluate_handoff'):
     calls = message.get('tool_calls') or []
     if not calls:
         return {'route': 'text'}
     if len(calls) != 1:
         return {'route': 'rejected_call', 'reason': 'expected exactly one tool call'}
     function = calls[0].get('function', {})
-    if function.get('name') != 'evaluate_handoff':
+    if function.get('name') != name:
         return {'route': 'rejected_call', 'reason': 'unknown tool'}
     try:
         args = json.loads(function['arguments'], object_pairs_hook=unique_object)
@@ -46,10 +46,27 @@ async def relay(client, message):
             raise ValueError('expected argument object')
     except (ValueError, TypeError, KeyError):
         return {'route': 'rejected_call', 'reason': 'invalid arguments'}
-    result = await client.call_tool('evaluate_handoff', args)
+    result = await client.call_tool(name, args)
     if result.is_error:
         return {'route':'mcp_error', 'arguments':args, 'error':[item.text for item in result.content if item.type == 'text']}
     return {'route':'mcp', 'arguments':args, 'result':result.structured_content}
+
+
+async def model_request(base, text, client, spec):
+    body = {'model':'forkgloss-local','messages':[{'role':'user','content':text}],
+            'temperature':0,'max_tokens':192,'seed':1,'cache_prompt':False}
+    if spec is not None:
+        body.update(tools=[spec],tool_choice='auto')
+    try:
+        result, elapsed = post_chat(base,body)
+    except HTTPError as exc:
+        return {'route':'request_error','http_status':exc.code,
+                'server_error':exc.read(4096).decode('utf-8',errors='replace')}
+    choice = result['choices'][0]
+    message = choice['message']
+    routing = await relay(client,message,spec['function']['name']) if spec else {'route':'text'}
+    return {'message':message,'finish_reason':choice['finish_reason'],'usage':result['usage'],
+            'latency_ms':elapsed, **routing}
 
 
 async def collect(args, log):
@@ -73,23 +90,7 @@ async def collect(args, log):
                     text = prompt(pack,index)
                     for offered in ((False, True) if index%2 == 0 else (True, False)):
                         record = {'kind':'model','receiver':model,'case':index,'offered':offered,'prompt_sha256':digest(text)}
-                        body = {'model':'forkgloss-local','messages':[{'role':'user','content':text}],
-                                'temperature':0,'max_tokens':192,'seed':1,'cache_prompt':False}
-                        if offered:
-                            body.update(tools=[spec],tool_choice='auto')
-                        try:
-                            result, elapsed = post_chat(base,body)
-                        except HTTPError as exc:
-                            record.update(route='request_error',http_status=exc.code,
-                                          server_error=exc.read(4096).decode('utf-8',errors='replace'))
-                        else:
-                            choice = result['choices'][0]
-                            message = choice['message']
-                            record.update(message=message,finish_reason=choice['finish_reason'],usage=result['usage'],latency_ms=elapsed)
-                            if offered:
-                                record.update(await relay(client,message))
-                            else:
-                                record['route'] = 'text'
+                        record.update(await model_request(base, text, client, spec if offered else None))
                         log(record)
                     print(f'{model}: {index+1}/{len(CASES)} paired cases',flush=True)
 

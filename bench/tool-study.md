@@ -23,3 +23,22 @@ python bench/tool_score.py new-tool-run.jsonl
 ```
 
 The [raw log](tool-responses.jsonl) contains the actual tool descriptor, model outputs, generated arguments, input and output token counts, MCP results and host controls. The [checked report](tool-results.json) replays tool results against the bundled checkout. Model versions and checksums are listed in the [local setup](README.md#reproduce-locally).
+
+## Binding the input at the host
+
+Use the same 12 model–case combinations, prompts and decoding settings. This time the host binds the input JSON at launch. It offers a zero-argument `evaluate_current_input` tool, so the receiver can ask for a judgment without copying any numbers. Each receipt includes both source file hashes and the input itself. The [follow-up protocol](tool-protocol.md#bound-input-follow-up) was published before collection.
+
+| Receiver | Verified decisions with dynamic inputs | Verified decisions with bound inputs | Empty-argument calls in bound condition | Bound input / output model tokens |
+| --- | ---: | ---: | ---: | ---: |
+| Qwen | 3/6 | 6/6 | 6 | 1,872 / 102 |
+| SmolLM2 | 0/6 | 0/6 | 0 | 1,092 / 150 |
+
+Every Qwen bound receipt matched the original input and handoff file hashes, the input values and the real-iterator judgment. All six separate host controls also matched. SmolLM2 again returned text on every case. This improvement requires a host that already possesses the intended input. Automatic tool use remains model- and runtime-dependent; the six cases do not establish an efficacy rate on other tasks.
+
+```sh
+python bench/bound_score.py
+python bench/bound_replay.py --server /path/to/llama-server --qwen /path/to/qwen.gguf --smol /path/to/smol.gguf --output new-bound-run.jsonl
+python bench/bound_score.py new-bound-run.jsonl
+```
+
+[Actual bound calls and receipts](bound-responses.jsonl) · [Paired report](bound-results.json) · [Configure a bound session and verify a receipt](../docs/mcp.md#bind-a-particular-request)
