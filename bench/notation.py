@@ -64,6 +64,11 @@ def measure(encodings=None):
                 arms[arm.replace('executable', 'infix')][case] = projected
                 roundtrips += 1
 
+    return {'schema': version, 'seed': seed, 'exact_prompt_roundtrips': roundtrips,
+            'arms': summarize(arms, encodings)}
+
+
+def summarize(arms, encodings=None):
     rows = {}
     for arm, prompts in sorted(arms.items()):
         # Hash a sorted case-to-prompt map, including JSON framing. Size and token
@@ -73,7 +78,7 @@ def measure(encodings=None):
         for name, encoding in (encodings or {}).items():
             row[name] = sum(len(encoding.encode_ordinary(p)) for p in prompts.values())
         rows[arm] = row
-    return {'schema': version, 'seed': seed, 'exact_prompt_roundtrips': roundtrips, 'arms': rows}
+    return rows
 
 
 def main():
