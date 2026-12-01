@@ -17,3 +17,7 @@ An open handoff may carry up to sixteen candidates. The first disagreeing Boolea
 ## 2026-12-01 · Test readable arithmetic before changing the wire format
 
 The same rule tree can render as prefix arrays or ordinary arithmetic. Both carry the candidate descriptions and reading guide in the [paired prompt experiment](../bench/README.md#how-much-does-executable-notation-cost). Infix reduced measured text tokens on this corpus and precise prose remained shorter. Keep the infix parser experimental until independent receivers show a practical benefit. Keep both the prompt receipts and the original pilot answers for comparison.
+
+## 2026-12-01 · Keep output validity and semantic accuracy separate
+
+Two independent small CPU receivers exposed an output-contract failure across all six unconstrained input formats. A registered follow-up improved structural validity to 33/36 with identical prose prompts. All 36 constrained answers still differed from the case reference. Retain separate validity, exact candidate ID and full semantic counts, and make every raw answer inspectable. The next efficacy study should record actual tool calls and observed behavior on a fresh maintenance task. [Local receiver evidence](../bench/README.md#two-independent-local-receivers)

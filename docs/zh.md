@@ -56,4 +56,10 @@ python handoff.py witness examples/headers.handoff.json examples/scenarios.json 
 
 ## 两种规则写法实测
 
-同一条规则可以写成 `sum(sizes) + header <= cap`。在相同的 18 条无历史观察的完整提示上，o200k_base 对精确自然语言、带前缀规则的 JSON、带算式的 JSON 分别计出 3,812、5,763、5,253 个文本 token。两组共 36 条提示都可以逆向恢复原文。实验覆盖语法和输入长度，算式版本的模型答题准确率仍待独立测试。运行 `python bench/notation.py --check` 可离线验证语料和字节数。[实验说明和完整数据](../bench/README.md#how-much-does-executable-notation-cost)
+同一条规则可以写成 `sum(sizes) + header <= cap`。在相同的 18 条无历史观察的完整提示上，o200k_base 对精确自然语言、带前缀规则的 JSON、带算式的 JSON 分别计出 3,812、5,763、5,253 个文本 token。两组共 36 条提示都可以逆向恢复原文。算式也纳入了后续两款本地小模型的接收实验。运行 `python bench/notation.py --check` 可离线验证语料和字节数。[实验说明和完整数据](../bench/README.md#how-much-does-executable-notation-cost)
+
+## 两个小模型实测
+
+Qwen2.5-0.5B 和 SmolLM2-360M 各自对 18 道题的六种写法作答。216 次原始回答均未满足程序要求的输出结构。随后用同样的自然语言提示重跑，只给解码器加通用 JSON 约束。36 次里有 33 次格式合格，完整答对为 0 次。有一条 Qwen 回复同时给出了真和假，却宣告所有解释一致。这个结论只覆盖这两款量化模型和这 18 道构造题。
+
+[交互查看 252 份回答](https://lesue1.github.io/forkgloss/receiver-lab.html) · [方案与数据](../bench/README.md#two-independent-local-receivers)
