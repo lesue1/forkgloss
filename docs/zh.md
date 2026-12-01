@@ -6,7 +6,7 @@
 python handoff.py distinguish examples/cache.handoff.json examples/cache.scenarios.json --repo .
 ```
 
-这个自编用例共有 4 条观测。只发送首次分歧可区分 2/3 对，发送工具选出的 2 条可区分 3/3 对。交接规则和输入用紧凑 JSON 传输时分别为 820 和 849 字节，传全部观测为 907 字节。这里测的是样本中的分歧和字节数。跨模型任务准确率仍待实测。
+这个自编用例共有 4 条观测。只发送首次分歧可区分 2/3 对，发送工具选出的 2 条可区分 3/3 对。交接规则和输入用紧凑 JSON 传输时分别为 784 和 813 字节，传全部观测为 871 字节。这里测的是样本中的分歧和字节数。跨模型任务准确率仍待实测。
 
 直接打开 offline-handoff.html。默认是两个人、每人 400 元。用户当初只说了“预算最多 600 元”，这张票按整单预算买不起，按每人预算可以买。把人数改成 1，两种理解给出同一答案。再改回 2，歧义会重新出现。你可以选择其中一种解释，并把带有这次澄清的交接文件下载到设备上。
 
@@ -20,7 +20,7 @@ python handoff.py distinguish examples/cache.handoff.json examples/cache.scenari
 | need_input | 本次判断缺少输入参数。 |
 | review_evidence | 仓库中的依赖文件发生变化或找不到，需要重新核对。 |
 
-复现命令见 README。751 个确定性输入验证了 Python 与 JavaScript 对这套规范的实现。测试集里的候选解释是人工写的。若发送方一开始就漏掉正确解释，接手者仍可能自信地得到错误结论；这需要用自然语言原始会话另做端到端验证。
+复现命令见 README。786 个确定性输入验证了 Python 与 JavaScript 对这套规范的实现。测试集里的候选解释是人工写的。若发送方一开始就漏掉正确解释，接手者仍可能自信地得到错误结论；这需要用自然语言原始会话另做端到端验证。
 
 
 ## 用户暂时不在线时
@@ -63,3 +63,5 @@ python handoff.py witness examples/headers.handoff.json examples/scenarios.json 
 Qwen2.5-0.5B 和 SmolLM2-360M 各自对 18 道题的六种写法作答。216 次原始回答均未满足程序要求的输出结构。随后用同样的自然语言提示重跑，只给解码器加通用 JSON 约束。36 次里有 33 次格式合格，完整答对为 0 次。有一条 Qwen 回复同时给出了真和假，却宣告所有解释一致。这个结论只覆盖这两款量化模型和这 18 道构造题。
 
 [交互查看 252 份回答](https://lesue1.github.io/forkgloss/receiver-lab.html) · [方案与数据](../bench/README.md#two-independent-local-receivers)
+
+缓存示例使用 `handoff/0.2` 的严格小于运算 `lt`。年龄和期限都取 2,147,483,647 时，严格规则返回假，含等号规则返回真。原先用加一模拟小于的版本仍可用 `python study/witness_coverage.py --legacy` 复核。

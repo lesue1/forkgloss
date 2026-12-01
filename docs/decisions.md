@@ -21,3 +21,7 @@ The same rule tree can render as prefix arrays or ordinary arithmetic. Both carr
 ## 2026-12-01 · Keep output validity and semantic accuracy separate
 
 Two independent small CPU receivers exposed an output-contract failure across all six unconstrained input formats. A registered follow-up improved structural validity to 33/36 with identical prose prompts. All 36 constrained answers still differed from the case reference. Retain separate validity, exact candidate ID and full semantic counts, and make every raw answer inspectable. The next efficacy study should record actual tool calls and observed behavior on a fresh maintenance task. [Local receiver evidence](../bench/README.md#two-independent-local-receivers)
+
+## 2026-12-01 · Add native strict comparison in handoff/0.2
+
+The public cache example allows any age up to 2³¹−1. The old encoding of a strict boundary added one to the age and overflowed at that input. Add `lt` to the two runtimes, with an explicit document version, and use it in the current cache handoff. The 0.1 fixture and its historical token and witness measurements remain replayable. The conformance suite now includes strict and inclusive behavior at the integer limit.
