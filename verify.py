@@ -8,8 +8,8 @@ ROOT = Path(__file__).resolve().parent
 PYTHON = [sys.executable, '-B']
 
 
-def check_outputs(script, expected_path):
-    result = subprocess.run([*PYTHON, script], cwd=ROOT, check=True,
+def check_outputs(script, expected_path, args=()):
+    result = subprocess.run([*PYTHON, script, *args], cwd=ROOT, check=True,
                             capture_output=True, text=True)
     expected = json.loads((ROOT / expected_path).read_text(encoding='utf-8'))
     if json.loads(result.stdout) != expected:
@@ -28,6 +28,7 @@ def main():
         ('evidence/opencheckpoint/recompute.py', 'evidence/opencheckpoint/derived.json'),
     ]:
         check_outputs(script, expected_path)
+    check_outputs('study/witness_coverage.py', 'study/witness-results-v1.json', ('--legacy',))
     for script in ['tests/workflow.py', 'tests/draft_workflow.py', 'tests/notes_roundtrip.py',
                    'tests/distinctions.py', 'tests/receiver_bench.py', 'tests/notation.py', 'tests/local_study.py']:
         subprocess.run([*PYTHON, script], cwd=ROOT, check=True)

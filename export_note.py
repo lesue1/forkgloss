@@ -33,7 +33,7 @@ def readable(node):
         return str(args[0])
     if op in ('sum','count'):
         return f'{op}({args[0]})'
-    symbols = {'add':'+', 'mul':'×', 'le':'≤'}
+    symbols = {'add':'+', 'mul':'×', 'le':'≤', 'lt':'<'}
     return f'({readable(args[0])} {symbols[op]} {readable(args[1])})'
 
 
