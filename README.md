@@ -31,6 +31,8 @@ node cli.mjs examples/headers.handoff.json examples/changed.json examples/repo
 
 To try the browser demo, open [offline-handoff.html](offline-handoff.html) from your checkout. Switch from one passenger to two to see the interpretations diverge. A second [interactive replay](draft-review.html) shows an actual code patch and the input that distinguishes four output rows from five.
 
+To give a coding assistant the same interpreter, configure the [local MCP server](docs/mcp.md). The host binds one handoff and checkout. The assistant can read the saved decision, evaluate new inputs and request distinguishing examples.
+
 ## Which examples should travel with a handoff?
 
 A ten-second cache can expire at the boundary, just after it, or ten seconds after the last read. One yes/no test can separate at most two groups. Forkgloss can inspect a supplied sample, choose examples that expose its distinct behaviors and list candidates that still look identical.
