@@ -89,6 +89,8 @@ python verify.py
 - [An upstream issue replay](study/patch-results.json) compares the original code and a local draft on 57 cases each. The differing fifth row is visible in both the returned arrays and the demo.
 - [A three-thread extraction study](study/extraction.md) documents where one writer lost details. [A separate analysis](evidence/opencheckpoint/report.md) recomputes results from previously published OpenCheckpoint data. A prospective cross-provider study is [specified but unrun](next-trial/protocol.md).
 
+The [offline receiver trial](bench/README.md) lets an organizer compare six conditions with separate receiver packets and scoring keys. The balanced pilot reached 18/18 across all formats. The executable format used more prompt bytes on these short tasks. Both pilot answer logs can be rescored with `python bench/reproduce.py`.
+
 These experiments leave model accuracy gains, token savings and cross-provider superiority open. The test suite makes no model calls.
 
 ## Contributing and license

@@ -22,11 +22,12 @@ def main():
         ('tests/conformance.py', 'results.json'),
         ('tests/patch_replay.py', 'study/patch-results.json'),
         ('study/witness_coverage.py', 'study/witness-results.json'),
+        ('bench/reproduce.py', 'bench/results.json'),
         ('evidence/opencheckpoint/recompute.py', 'evidence/opencheckpoint/derived.json'),
     ]:
         check_outputs(script, expected_path)
     for script in ['tests/workflow.py', 'tests/draft_workflow.py', 'tests/notes_roundtrip.py',
-                   'tests/distinctions.py']:
+                   'tests/distinctions.py', 'tests/receiver_bench.py']:
         subprocess.run([*PYTHON, script], cwd=ROOT, check=True)
     for script in ['tests/demo-smoke.mjs', 'tests/draft-demo-smoke.mjs', 'tests/witness-demo-smoke.mjs']:
         subprocess.run(['node', script], cwd=ROOT, check=True)
