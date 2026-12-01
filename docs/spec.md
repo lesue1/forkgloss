@@ -28,3 +28,13 @@ A root expression must be Boolean. Internal nodes may nest to depth 24, counting
 A file is self-contained for its declared task when the receiver also has the pinned repository bytes. The document embeds the source excerpt and all executable rules. The runtime never fetches the previous chat session. A host must authenticate repository state and any clarification separately if required. Entire-file hashes detect every byte change, including harmless edits or line-ending changes. This conservative check may trigger unnecessary reviews.
 
 The `witness` command accepts an ordered list of candidate inputs. It reports the first disagreement, evidence review, or missing argument with its scenario index. If every sample agrees, the result is `no_witness_in_sample`. This is a bounded scan.
+
+## Distinguishing candidate pairs
+
+`distinguish` accepts an open handoff and 1–4096 supplied scenarios. The Python and Node CLIs check the declared files once at the beginning of each scan. A new invocation rechecks them. Use a stable checkout during a scan. The pure JavaScript SDK accepts the same observed digest map as `evaluate`.
+
+If evidence has changed, the result is `review_evidence`. A missing input yields `need_input` with the first incomplete scenario's zero-based index and missing fields. Malformed input raises an error. The operation emits a coverage report only after evaluating the whole sample.
+
+For every pair of candidates, a scenario distinguishes them when their Boolean predictions differ. Starting with all pairs unresolved, choose the scenario separating the most remaining pairs. Break ties by earlier input position. Stop when no scenario separates another pair. This greedy choice preserves all distinctions present in the supplied sample. It can use more scenarios than a minimum set.
+
+The result has status `sample_coverage`, counts `checked`, `total_pairs`, and `separated_pairs`, and an ordered list of `witnesses`. Each witness includes its original `index`, `inputs`, and predicted `outcomes`. Each entry in `unresolved_groups` lists two or more candidates with identical predictions throughout the sample. Members follow declaration order, and groups follow their earliest member. Outside the sample these candidates may differ. Only a separate selection records the user's decision.

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Witness lab · Forkgloss</title>
+<style>
+:root{color-scheme:light;--ink:#1a3831;--soft:#4f6259;--paper:#f5f5ee;--card:#fffef9;--line:#d1d8cc;--green:#195c46;--amber:#855319;--mono:"IBM Plex Mono",ui-monospace,monospace;font:16px/1.5 "DM Sans",system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper)}main{max-width:980px;margin:auto;padding:0 clamp(16px,5vw,52px) 48px}nav{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:16px 0}nav a{font-size:19px;font-weight:720;letter-spacing:-.05em;text-decoration:none;color:var(--ink)}a{color:var(--green)}button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:40px;padding:6px 13px}button:disabled{opacity:.48;cursor:default}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #318d68;outline-offset:3px}header{padding:clamp(22px,5vw,46px) 0 18px}h1{font:500 clamp(36px,6.3vw,62px)/1.04 Georgia,"Noto Serif CJK SC",serif;letter-spacing:-.047em;margin:0 0 15px}p{max-width:68ch;margin:6px 0;color:var(--soft)}h2{font-size:19px;line-height:1.3;letter-spacing:-.02em;margin:0 0 10px}fieldset{padding:0;border:0;margin:0;min-width:0}legend{padding:0;margin-bottom:9px;font-weight:700}.scenarios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.scenarios label{min-height:64px;padding:8px 12px;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:8px;cursor:pointer}.scenarios label:has(input:checked){border-color:#8caf99;background:#edf4eb}input{width:18px;height:18px;accent-color:var(--green);flex-shrink:0}label strong,label small{display:block}label small{color:var(--soft);font-size:13px}section{margin-top:22px}.panel{padding:clamp(14px,3vw,25px);background:var(--card);border:1px solid var(--line);border-radius:12px}.panel h2{font-size:clamp(19px,4vw,26px)}table{margin-top:14px;width:100%;border-spacing:0;table-layout:fixed;font-size:14px}th,td{padding:9px 4px;text-align:center;overflow-wrap:anywhere;border-bottom:1px solid var(--line)}th{font-size:13px;color:var(--soft);font-weight:650}th:first-child,td:first-child{width:37%;text-align:left;padding-left:0}td.hit{color:var(--green);font-weight:700}td.miss{color:var(--amber)}#remaining{margin-top:12px;color:var(--ink)}.actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:14px}.actions button{background:var(--green);color:white;border-color:var(--green)}footer{font-size:13px;margin-top:18px;color:var(--soft)}@media(max-width:540px){.scenarios{grid-template-columns:1fr}.scenarios label{min-height:47px}header{padding-bottom:14px}td,th{padding:7px 2px}.panel{padding:12px}}
+</style>
+</head>
+<body><main>
+<nav><a href="https://github.com/lesue1/forkgloss">Forkgloss</a><button id="lang" type="button">中文</button></nav>
+<header><h1 id="title">When does a cache entry expire?</h1><p id="lead"></p></header>
+<fieldset><legend id="available"></legend><div class="scenarios" id="cases"></div></fieldset>
+<section class="panel" aria-live="polite"><h2 id="score"></h2><p id="summary"></p>
+<table id="matrix"><thead id="head"></thead><tbody id="body"></tbody></table><p id="remaining"></p>
+</section><div class="actions"><button id="save" type="button"></button><a id="packlink" href="https://github.com/lesue1/forkgloss/blob/main/examples/cache.handoff.json">Handoff JSON</a></div>
+<footer id="scope"></footer>
+<noscript>Enable JavaScript to compare the live predicates. 请启用 JavaScript 以运行示例。</noscript>
+</main><script>
+__ENGINE__
+const pack = __PACK__;
+const samples = __SCENARIOS__;
+const words = {
+ en: {title:'When does a cache entry expire?',lead:'“Keep entries fresh for ten seconds.” Three implementations pass the first read. Choose which observations a new coding assistant can take into the next session.',
+  available:'Available observations', cases:['First read','Exactly at expiry','Read after a recent hit','Expired and untouched'],
+  detail:(r)=>`Age ${r.age}s · idle ${r.idle}s`, policies:['Fixed <','Fixed ≤','Sliding <'], results:['Miss','Hit'],
+  score:(a,b)=>`${a} of ${b} candidate pairs distinguished`, summary:(n,k)=>`The handoff needs ${n} of the ${k} checked observations to preserve every difference seen here.`,
+  empty:'Choose at least one observation.', unresolved:'Still indistinguishable here', all:'Each listed policy has a different pattern on the selected witnesses.',
+  save:'Download witness inputs',column:'Send this observation', scope:'Age is time since insertion. Idle is time since last access. The ten-second threshold stays fixed. This example runs entirely on your device.', link:'View handoff JSON'},
+ zh: {title:'缓存到底在哪一秒过期？',lead:'“缓存保鲜十秒。”三种实现都能通过第一次读取。勾选接手者能看到的观测，看看哪些输入值得带进下一次交接。',
+  available:'可用观测',cases:['首次读取','刚好到期','刚命中过又读取','过期且未再使用'],
+  detail:(r)=>`写入后 ${r.age} 秒 · 距上次访问 ${r.idle} 秒`,policies:['固定 <','固定 ≤','滑动 <'],results:['未命中','命中'],
+  score:(a,b)=>`已区分 ${a} / ${b} 对候选规则`,summary:(n,k)=>`在勾选的 ${k} 条观测中，交接时带上 ${n} 条，就能保留这些样本已经揭示的全部分歧。`,
+  empty:'请至少勾选一条观测。',unresolved:'当前仍分不清',all:'每条候选规则在选出样本上的表现都不同。',
+  save:'下载判别输入',column:'交接时发送',scope:'固定期限从写入算起，滑动期限从上次访问算起。示例期限均为十秒，计算在本机完成。',link:'查看交接 JSON'}
+};
+const byId = id => document.getElementById(id);
+let language = navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en';
+const enabled = new Set(samples.keys());
+let exported = [];
+function cell(row, tag, text, className) {
+ const item = document.createElement(tag);
+ item.textContent = text;
+ if (className) item.className = className;
+ row.append(item);
+ return item;
+}
+function report() {
+ const t = words[language];
+ const rows = samples.filter((_,i)=>enabled.has(i));
+ const empty = !rows.length;
+ const basis = empty ? null : distinguish(pack,rows);
+ exported = empty ? [] : basis.witnesses.map(w=>w.inputs);
+ byId('score').textContent = empty ? t.empty : t.score(basis.separated_pairs,basis.total_pairs);
+ byId('summary').textContent = empty ? '' : t.summary(exported.length,rows.length);
+ byId('matrix').hidden = !exported.length;
+ byId('save').disabled = !exported.length;
+ byId('remaining').textContent = '';
+ byId('body').replaceChildren();
+ if (empty) return;
+ const ids = pack.candidates.map(c=>c.id);
+ for (const w of basis.witnesses) {
+  const row = document.createElement('tr');
+  cell(row,'th',t.cases[samples.indexOf(w.inputs)]).scope='row';
+  for (const id of ids) cell(row,'td',t.results[Number(w.outcomes[id])],w.outcomes[id]?'hit':'miss');
+  byId('body').append(row);
+ }
+ const groups = basis.unresolved_groups.map(g=>g.map(id=>t.policies[ids.indexOf(id)]).join(' / '));
+ byId('remaining').textContent = groups.length ? t.unresolved+' · '+groups.join(' | ') : t.all;
+}
+function render() {
+ const t = words[language];
+ document.documentElement.lang=language==='zh'?'zh-CN':'en';
+ document.title=t.title+' · Forkgloss';
+ byId('lang').textContent=language==='en'?'中文':'English';
+ for (const key of ['title','lead','available','save','scope']) byId(key).textContent=t[key];
+ byId('packlink').textContent=t.link;
+ byId('head').replaceChildren();
+ const heading=document.createElement('tr');
+ for (const name of [t.column,...t.policies]) cell(heading,'th',name).scope='col';
+ byId('head').append(heading);
+ byId('cases').replaceChildren();
+ for (const [i,sample] of samples.entries()) {
+  const label=document.createElement('label');
+  const box=document.createElement('input');box.type='checkbox';box.checked=enabled.has(i);
+  box.addEventListener('change',()=>{if(box.checked) enabled.add(i); else enabled.delete(i); report();});
+  const description=document.createElement('span');
+  cell(description,'strong',t.cases[i]);cell(description,'small',t.detail(sample));
+  label.append(box,description);byId('cases').append(label);
+ }
+ report();
+}
+byId('lang').addEventListener('click',()=>{language=language==='en'?'zh':'en';render();});
+byId('save').addEventListener('click',()=>{
+ const blob=new Blob([JSON.stringify(exported,null,2)+'\n'],{type:'application/json'});
+ const href=URL.createObjectURL(blob);
+ const a=document.createElement('a');a.href=href;a.download='cache.witness-inputs.json';document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(href),1500);
+});
+render();
+</script></body></html>
