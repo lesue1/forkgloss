@@ -1,0 +1,13 @@
+{
+  "version": "handoff/0.2",
+  "goal": "Decide whether the preview returns more cells than the requested width.",
+  "quote": "Pad the preview to the requested width. For three cells at width five, show the three cells and two fillers.",
+  "question": "Should the preview preserve extra input cells or trim at the requested width?",
+  "inputs": {"source_length": "nat", "width": "pos"},
+  "files": {"more_itertools/more.py": "1bdc5f323ea18906436a42268b942d5b4d15ac8b3ff17c1211a59fb192fa068e"},
+  "candidates": [
+    {"id": "minimum_width", "label": "Pad short inputs and keep every original cell.", "expr": ["lt", ["var", "width"], ["var", "source_length"]]},
+    {"id": "exact_width", "label": "Pad short inputs and cap the output at the requested width.", "expr": ["lt", ["lit", 0], ["lit", 0]]}
+  ],
+  "selection": null
+}
