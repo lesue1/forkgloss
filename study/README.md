@@ -1,0 +1,3 @@
+Run the previous conformance grid and the local draft tests with the commands in docs/drafts.md. patch-results.json records actual outputs of the temp-checkout run. The full upstream suite log comes from a separate temporary complete checkout of upstream commit 4aeb4338ae1407d8da9723e86da99efeb446f719 with the example patch applied. The package includes the Python module subset needed for offline focused reproduction. A full upstream checkout is necessary to repeat all 929 upstream tests.
+
+The extraction study and its supporting files are in this directory. Proposed public cross-provider probes and case counts are frozen in next-trial/. No external model costs were incurred in this stage.

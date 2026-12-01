@@ -1,0 +1,17 @@
+{
+ "1357": [
+  "In longest mode the first output column finishing versus all offset streams finishing are distinct stopping rules.",
+  "Reordering offsets makes the rules diverge; the documented default example alone agrees with both.",
+  "The thread leaves the choice between a documentation change and a behavior change unresolved."
+ ],
+ "1268": [
+  "Zero history capacity should keep the visible history empty while ordinary traversal still yields the source.",
+  "Both peek and truth testing must preserve the next item; testing plain traversal alone misses the bug.",
+  "The follow-up reports the behavioral fix as merged and distinguishes the separate optimization."
+ ],
+ "1336": [
+  "With empty input and a window wider than one, the expected output stays empty regardless of the predicate.",
+  "The predicate should never see a manufactured None from padding; an always-true predicate can even produce a replacement.",
+  "A marker-padding repair was suggested; earlier proposals were closed, so the thread does not establish acceptance."
+ ]
+}

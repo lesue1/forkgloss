@@ -1,0 +1,55 @@
+[
+  {
+    "issue": 1357,
+    "body": {
+      "id": 6329721667,
+      "title": "`stagger()` behaviour with `longest=True` vs. documentation inconsistency",
+      "stamp": "2026-11-11T13:41:53Z",
+      "url": "https://github.com/more-itertools/more-itertools/issues/1357",
+      "body_sha256": "be9a7a20ec1ea67d6f53f82c98e91b4eca48c5ce1040ba9e9d7825c98d7b8805"
+    },
+    "comments": []
+  },
+  {
+    "issue": 1268,
+    "body": {
+      "id": 5400570329,
+      "title": "seekable(..., maxlen=0): peek() and bool() drop items",
+      "stamp": "2026-09-26T01:28:27Z",
+      "url": "https://github.com/more-itertools/more-itertools/issues/1268",
+      "body_sha256": "1b7722d70950795fb71371d9c108b3bb2c4dbfdad33a3045395dcdd07078e559"
+    },
+    "comments": [
+      {
+        "id": 5835869607,
+        "stamp": "2026-09-25T16:32:43Z",
+        "url": "https://github.com/more-itertools/more-itertools/issues/1268#issuecomment-5835869607",
+        "body_sha256": "607ef0f5422e3e159606d2a1259233b977b737b384d7a743ce4a5bac692715c9"
+      },
+      {
+        "id": 5841953615,
+        "stamp": "2026-09-26T01:28:27Z",
+        "url": "https://github.com/more-itertools/more-itertools/issues/1268#issuecomment-5841953615",
+        "body_sha256": "6b9edca6d466752a6c4fe6e4be92c42b56bf3e1b190fe593eafcfa74acf7214a"
+      }
+    ]
+  },
+  {
+    "issue": 1336,
+    "body": {
+      "id": 5979796806,
+      "title": "replace() yields None for an empty iterable when window_size > 1",
+      "stamp": "2026-10-22T13:05:03Z",
+      "url": "https://github.com/more-itertools/more-itertools/issues/1336",
+      "body_sha256": "39fcfb1cb8578e0eaa959c814e076b0617ee047da8c633bcd196b95486a999df"
+    },
+    "comments": [
+      {
+        "id": 6341468276,
+        "stamp": "2026-10-22T13:05:03Z",
+        "url": "https://github.com/more-itertools/more-itertools/issues/1336#issuecomment-6341468276",
+        "body_sha256": "4eaed24df72c1fc9bfcbcccdfd4c5a8c7f8c27847cd55af8a1b2b8c0df7f0763"
+      }
+    ]
+  }
+]
