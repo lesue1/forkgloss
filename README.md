@@ -101,7 +101,7 @@ python verify.py
 
 The [offline receiver trial](bench/README.md) lets an organizer compare six conditions with separate receiver packets and scoring keys. The balanced pilot reached 18/18 across all formats. The executable format used more prompt bytes on these short tasks. Both pilot answer logs can be rescored with `python bench/reproduce.py`.
 
-These experiments leave model accuracy gains, token savings and cross-provider superiority open. The test suite makes no model calls.
+A [notation experiment](bench/README.md#how-much-does-executable-notation-cost) rewrites the same rules as ordinary arithmetic. Across 18 matched prompts without observations, the prefix form used 5,763 text tokens with o200k_base, infix used 5,253, and precise prose used 3,812. All 36 conversions, including prompts with observations, reconstructed the original prompts exactly. Receiver accuracy with the new notation and cross-provider performance remain open. The test suite runs locally.
 
 ## Contributing and license
 

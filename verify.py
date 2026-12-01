@@ -27,8 +27,9 @@ def main():
     ]:
         check_outputs(script, expected_path)
     for script in ['tests/workflow.py', 'tests/draft_workflow.py', 'tests/notes_roundtrip.py',
-                   'tests/distinctions.py', 'tests/receiver_bench.py']:
+                   'tests/distinctions.py', 'tests/receiver_bench.py', 'tests/notation.py']:
         subprocess.run([*PYTHON, script], cwd=ROOT, check=True)
+    subprocess.run([*PYTHON, 'bench/notation.py', '--check'], cwd=ROOT, check=True)
     for script in ['tests/demo-smoke.mjs', 'tests/draft-demo-smoke.mjs', 'tests/witness-demo-smoke.mjs']:
         subprocess.run(['node', script], cwd=ROOT, check=True)
     for builder, pages in [('docs/build_demo.py', ['offline-handoff.html', 'witness-lab.html']),
