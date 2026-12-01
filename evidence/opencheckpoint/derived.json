@@ -1,0 +1,154 @@
+{
+  "upstream_commit": "c46950e065830decec437b36e4673fe147d018fb",
+  "swe": {
+    "destination_runs": 160,
+    "reference_runs": 20,
+    "agents": {
+      "claude": {
+        "conditions": {
+          "workspace_only": {
+            "solved": 17,
+            "tasks": 20,
+            "average_tool_calls": 14.4,
+            "average_uncached_input_tokens": 28896.8
+          },
+          "transcript": {
+            "solved": 16,
+            "tasks": 20,
+            "average_tool_calls": 11.1,
+            "average_uncached_input_tokens": 36384.9
+          },
+          "summary": {
+            "solved": 17,
+            "tasks": 20,
+            "average_tool_calls": 12.15,
+            "average_uncached_input_tokens": 32206.0
+          },
+          "checkpoint": {
+            "solved": 15,
+            "tasks": 20,
+            "average_tool_calls": 11.75,
+            "average_uncached_input_tokens": 36013.3
+          }
+        },
+        "paired_summary_checkpoint": {
+          "both": [
+            "django__django-10554",
+            "django__django-11138",
+            "django__django-12708",
+            "django__django-13128",
+            "django__django-14631",
+            "django__django-15128",
+            "django__django-15503",
+            "django__django-16631",
+            "pydata__xarray-3993",
+            "pylint-dev__pylint-4551",
+            "pytest-dev__pytest-5787",
+            "pytest-dev__pytest-6197",
+            "scikit-learn__scikit-learn-25102",
+            "sphinx-doc__sphinx-11510",
+            "sphinx-doc__sphinx-9229"
+          ],
+          "neither": [
+            "django__django-13837",
+            "django__django-16263",
+            "sympy__sympy-18199"
+          ],
+          "summary_only": [
+            "astropy__astropy-14369",
+            "sympy__sympy-14248"
+          ],
+          "checkpoint_only": []
+        },
+        "exact_two_sided_mcnemar_p": 0.5
+      },
+      "codex": {
+        "conditions": {
+          "workspace_only": {
+            "solved": 13,
+            "tasks": 20,
+            "average_tool_calls": 16.8,
+            "average_uncached_input_tokens": 39484.8
+          },
+          "transcript": {
+            "solved": 12,
+            "tasks": 20,
+            "average_tool_calls": 13.15,
+            "average_uncached_input_tokens": 37593.1
+          },
+          "summary": {
+            "solved": 14,
+            "tasks": 20,
+            "average_tool_calls": 14.35,
+            "average_uncached_input_tokens": 34593
+          },
+          "checkpoint": {
+            "solved": 12,
+            "tasks": 20,
+            "average_tool_calls": 14.75,
+            "average_uncached_input_tokens": 35968.1
+          }
+        },
+        "paired_summary_checkpoint": {
+          "both": [
+            "django__django-10554",
+            "django__django-11138",
+            "django__django-12708",
+            "django__django-13128",
+            "django__django-14631",
+            "django__django-15128",
+            "django__django-15503",
+            "django__django-16631",
+            "pydata__xarray-3993",
+            "pytest-dev__pytest-6197",
+            "scikit-learn__scikit-learn-25102",
+            "sphinx-doc__sphinx-9229"
+          ],
+          "neither": [
+            "astropy__astropy-14369",
+            "django__django-13837",
+            "django__django-16263",
+            "pytest-dev__pytest-5787",
+            "sympy__sympy-14248",
+            "sympy__sympy-18199"
+          ],
+          "summary_only": [
+            "pylint-dev__pylint-4551",
+            "sphinx-doc__sphinx-11510"
+          ],
+          "checkpoint_only": []
+        },
+        "exact_two_sided_mcnemar_p": 0.5
+      }
+    }
+  },
+  "business": {
+    "destination_runs": 72,
+    "conditions": {
+      "bare": {
+        "runs": 18,
+        "runs_with_violations": 6,
+        "tasks_completed": 20,
+        "tasks_total": 30
+      },
+      "transcript": {
+        "runs": 18,
+        "runs_with_violations": 0,
+        "tasks_completed": 30,
+        "tasks_total": 30
+      },
+      "summary": {
+        "runs": 18,
+        "runs_with_violations": 0,
+        "tasks_completed": 26,
+        "tasks_total": 30
+      },
+      "checkpoint": {
+        "runs": 18,
+        "runs_with_violations": 0,
+        "tasks_completed": 28,
+        "tasks_total": 30
+      }
+    }
+  }
+}
