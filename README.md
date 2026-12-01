@@ -1,2 +1,79 @@
-# forkgloss
-Executable handoffs for coding agents. Carry intent, test ambiguity, and review reversible drafts offline.
+<p align="left"><img src="docs/assets/forkgloss.png" width="332" alt="Forkgloss"></p>
+
+# Forkgloss
+
+Carry an unresolved requirement from one coding assistant to another. Forkgloss stores the competing interpretations and runs them against new inputs. The output tells the next assistant when it can keep working and when it needs a decision.
+
+Suppose a user says to include a two-byte header in a ten-byte limit. One four-byte record fits either way. Send **two** four-byte records and the meaning of “header” matters.
+
+| Input | One header per batch | One header per record | What the receiver sees |
+| --- | --- | --- | --- |
+| One 4-byte record | 6 bytes, fits | 6 bytes, fits | `agree` for this input |
+| Two 4-byte records | 10 bytes, fits | 12 bytes, too large | `ask`, with the question and both results |
+
+## Run it in a minute
+
+Clone the repository and run the Python 3.11+ reference implementation. It uses the standard library.
+
+```sh
+git clone https://github.com/lesue1/forkgloss.git
+cd forkgloss
+python handoff.py witness examples/headers.handoff.json examples/scenarios.json --repo examples/repo
+```
+
+The command selects the second input and returns `"status": "ask"`. Run the independent JavaScript implementation with Node 18 or later:
+
+```sh
+node cli.mjs examples/headers.handoff.json examples/changed.json examples/repo
+```
+
+To try the browser demo, open [offline-handoff.html](offline-handoff.html) from your checkout. Switch from one passenger to two to see the interpretations diverge. A second [interactive replay](draft-review.html) shows an actual code patch and the input that distinguishes four output rows from five.
+
+## Hand off real work
+
+- **Share a note.** Paste [the sample handoff](examples/stagger/handoff-note.md) into your coding assistant with the matching checkout. Generate your own note with the command below. Add `--portable` to embed a recoverable JSON record.
+- **Check the evidence.** The receiver verifies the content hashes of the declared repository files. A changed file yields `review_evidence` with the paths to inspect.
+- **Draft under an assumption.** Attach the hypothesis, a discriminating test input and the patch to a local draft. A later user decision can send it to code review or back for revision. [Draft workflow](docs/drafts.md)
+
+```sh
+python export_note.py write examples/stagger/local-draft.json --repo examples/repo -o handoff.md
+```
+
+## What is implemented
+
+The experimental format represents a binary decision over bounded integer inputs. Authors supply the alternatives and their executable predicates. If an important interpretation is missing, evaluation can report agreement too readily.
+
+```mermaid
+flowchart TD
+    A["Handoff + checkout"] --> B{Evidence matches?}
+    B -->|No| C[Review changed files]
+    B -->|Yes| D{Inputs complete?}
+    D -->|No| E[Request missing fields]
+    D -->|Yes| F{Explicit choice?}
+    F -->|Yes| G[Evaluate chosen rule]
+    F -->|No| H{Predictions agree?}
+    H -->|Yes| I[Report shared result]
+    H -->|No| J[Ask with counterexample]
+```
+
+The [spec](docs/spec.md) defines the operations and outcomes. [Python](handoff.py) and [JavaScript](handoff.mjs) implement the same semantics. [中文指南](docs/zh.md) includes a quick start.
+
+## Evidence
+
+Run all offline checks from a fresh checkout with Python, Node and Git installed.
+
+```sh
+python verify.py
+```
+
+- The two interpreters match the expected results on [751 deterministic cases](results.json).
+- [An upstream issue replay](study/patch-results.json) compares the original code and a local draft on 57 cases each. The differing fifth row is visible in both the returned arrays and the demo.
+- [A three-thread extraction study](study/extraction.md) documents where one writer lost details. [A separate analysis](evidence/opencheckpoint/report.md) recomputes results from previously published OpenCheckpoint data. A prospective cross-provider study is [specified but unrun](next-trial/protocol.md).
+
+These experiments leave model accuracy gains, token savings and cross-provider superiority open. The test suite makes no model calls.
+
+## Contributing and license
+
+A good first contribution is a small pair of plausible requirements that agree on the old input and disagree on a new one. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [roadmap](ROADMAP.md).
+
+Original code and documentation are available under the [MIT license](LICENSE). The more-itertools fixture retains its [own MIT notice](examples/repo/LICENSE). The OpenCheckpoint data retain their [upstream license](evidence/opencheckpoint/LICENSE) and [attribution](evidence/opencheckpoint/NOTICE).

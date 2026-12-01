@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>这趟车在预算内吗？ · 离线交接实验</title>
+<style>
+:root{color-scheme:light;--ink:#17352d;--muted:#53665f;--line:#ccd5ca;--bg:#f4f6ee;--green:#225c48;--ochre:#825415}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans","Microsoft YaHei",system-ui,sans-serif}main{max-width:800px;margin:0 auto;padding:clamp(18px,5vw,52px)}header{border-bottom:1px solid var(--line);padding-bottom:16px}h1{font-size:clamp(30px,6vw,50px);letter-spacing:-.05em;line-height:1.15;margin:4px 0 10px}p{margin:4px 0;color:var(--muted)}blockquote{margin:17px 0 0;padding:9px 13px;background:#e7eee3;border-left:3px solid var(--green)}.fields,.rules{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fields{margin:18px 0}label{font-size:14px;font-weight:650;display:block}input,select,button{font:inherit;color:var(--ink)}input,select{width:100%;margin-top:5px;padding:9px 10px;border-radius:7px;border:1px solid #98a99e;background:#fff}select{max-width:360px}input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #178366;outline-offset:2px}.rule{background:white;border:1px solid var(--line);border-radius:9px;padding:12px}.rule strong{display:block;margin-top:4px;font-size:21px}.verdict{margin:14px 0 19px;padding:14px 17px;border-left:4px solid var(--green);background:#e3efe7}.verdict.ask{border-color:#ab751f;background:#fff0cc}.verdict h2{font-size:19px;margin:0 0 2px}.verdict p{color:var(--ink)}button{border:1px solid #769782;background:transparent;border-radius:6px;padding:8px 12px;margin:12px 0;cursor:pointer}footer{margin-top:16px;color:var(--muted);font-size:13px}noscript{display:block;padding:12px} @media(max-width:420px){.fields,.rules{gap:8px}.rule{padding:9px}.rule strong{font-size:18px}}
+</style></head><body><main><header><h1>这趟车在预算内吗？</h1><p>旧助手已下线，接手者拿到下面这句原话。改一下乘客数，看看它什么时候需要问你。</p><blockquote>“预算最多 600 元。先看一个人出行。”</blockquote></header>
+<div class="fields"><label>同行人数<input id="people" type="number" inputmode="numeric" min="1" max="10000" step="1" value="2"></label><label>每人票价（元）<input id="fare" type="number" inputmode="numeric" min="0" max="100000" step="1" value="400"></label></div>
+<div class="rules"><div class="rule">按整单计预算<strong id="order">超过预算</strong></div><div class="rule">按每人计预算<strong id="person">预算内</strong></div></div>
+<div class="verdict ask" id="verdict" aria-live="polite"><h2 id="heading">需要澄清</h2><p id="detail">600 元是整单的上限，还是每位乘客的上限？</p></div>
+<label for="choice">给接手者的澄清</label><select id="choice"><option value="">尚未说明</option><option value="per_order">整单最多 600 元</option><option value="per_person">每位乘客最多 600 元</option></select><br><button id="save" type="button">导出当前交接文件</button><noscript>浏览器启用 JavaScript 后可修改输入。本例中两位乘客各 400 元，两种解释的答案不同。</noscript>
+<footer>本页在设备上计算。两种候选规则由作者写入。当前输入得到相同答案，仍保留两种解释。</footer></main>
+<script>
+// Pure ES module. observedFiles maps repository paths to SHA-256 digests.
+const MAX = 2147483647;
+const object = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+function insist(ok, message) { if (!ok) throw new Error(message); }
+function fields(v, names) {
+  const keys = names.split(' ');
+  insist(object(v) && Object.keys(v).length === keys.length && keys.every(k => Object.hasOwn(v,k)), 'invalid object fields');
+}
+function nonblank(v) { insist(typeof v === 'string' && v.trim().length > 0, 'expected nonblank text'); }
+function named(v) { insist(typeof v === 'string' && v.length >= 1 && v.length <= 40 && /^[a-z]/u.test(v) && !/[^a-z0-9_]/u.test(v), 'invalid identifier'); }
+function nat(v) { insist(Number.isInteger(v) && v >= 0 && v <= MAX, 'value outside unsigned 31-bit integer range'); return v; }
+
+function expression(node, types, values = null, depth = 0) {
+  insist(depth <= 24 && Array.isArray(node) && node.length >= 2 && node.length <= 3, 'invalid expression');
+  const [op,a,b] = node;
+  if (op === 'lit' && node.length === 2) return ['nat',nat(a)];
+  if (['var','sum','count'].includes(op) && node.length === 2) {
+    named(a);
+    insist(Object.hasOwn(types,a) && (op === 'var' ? ['nat','pos'] : ['nats','nats1']).includes(types[a]), 'field has wrong or missing type');
+    if (values === null) return ['nat',0];
+    const value = values[a];
+    if (op === 'sum') return ['nat',value.reduce((acc,n) => nat(acc+n), 0)];
+    if (op === 'count') return ['nat',nat(value.length)];
+    return ['nat',nat(value)];
+  }
+  insist(['add','mul','le'].includes(op) && node.length === 3, 'invalid operation');
+  const [lt,left] = expression(a,types,values,depth+1);
+  const [rt,right] = expression(b,types,values,depth+1);
+  insist(lt === 'nat' && rt === 'nat', 'numeric operands required');
+  if (op === 'le') return ['bool',left <= right];
+  if (values === null) return ['nat',0];
+  return ['nat',nat(op === 'add' ? left + right : left * right)];
+}
+
+function validate(pack) {
+  fields(pack,'version goal quote inputs candidates question selection files');
+  insist(pack.version === 'handoff/0.1','unsupported version');
+  [pack.goal,pack.quote,pack.question].forEach(nonblank);
+  const types = pack.inputs;
+  insist(object(types) && Object.keys(types).length > 0 && Object.keys(types).length <= 32,'invalid input schema');
+  for (const [name,type] of Object.entries(types)) {
+    named(name); insist(['nat','pos','nats','nats1'].includes(type),'unknown input type');
+  }
+  const ids = new Set();
+  insist(Array.isArray(pack.candidates) && pack.candidates.length > 0 && pack.candidates.length <= 16,'invalid candidate list');
+  for (const item of pack.candidates) {
+    fields(item,'id label expr'); named(item.id); nonblank(item.label);
+    insist(!ids.has(item.id),'repeated candidate'); ids.add(item.id);
+    insist(expression(item.expr,types)[0] === 'bool','predicate required');
+  }
+  if (pack.selection === null) insist(ids.size >= 2,'open decision needs alternatives');
+  else {
+    fields(pack.selection,'id statement'); named(pack.selection.id);
+    insist(ids.has(pack.selection.id),'unknown selected candidate'); nonblank(pack.selection.statement);
+  }
+  insist(object(pack.files) && Object.keys(pack.files).length <= 32,'invalid file manifest');
+  for (const [name,digest] of Object.entries(pack.files)) {
+    insist(name.split('/').every(p => p.length > 0 && !/[^A-Za-z0-9_.-]/u.test(p) && p !== '.' && p !== '..'),'invalid relative path');
+    insist(typeof digest === 'string' && digest.length === 64 && !/[^a-f0-9]/u.test(digest),'invalid sha256');
+  }
+  return pack;
+}
+
+function evaluate(pack,inputs,observedFiles = {}) {
+  validate(pack);
+  insist(object(observedFiles),'expected repository digest map');
+  const stale = Object.keys(pack.files).filter(k => !Object.hasOwn(observedFiles,k) || observedFiles[k] !== pack.files[k]).sort();
+  if (stale.length) return {status:'review_evidence',files:stale};
+  insist(object(inputs) && Object.keys(inputs).every(k => Object.hasOwn(pack.inputs,k)),'unknown input field');
+  for (const [name,value] of Object.entries(inputs)) {
+    if (['nat','pos'].includes(pack.inputs[name])) {
+      nat(value); insist(pack.inputs[name] !== 'pos' || value > 0,'expected positive integer');
+    }
+    else { insist(Array.isArray(value),'expected integer array'); insist(pack.inputs[name] !== 'nats1' || value.length > 0,'expected nonempty array'); for (const n of value) nat(n); }
+  }
+  const missing=Object.keys(pack.inputs).filter(k => !Object.hasOwn(inputs,k)).sort();
+  if (missing.length) return {status:'need_input',fields:missing};
+  const outcomes=Object.create(null);
+  for (const item of pack.candidates) {
+    if (pack.selection === null || item.id === pack.selection.id)
+      outcomes[item.id]=expression(item.expr,pack.inputs,inputs)[1];
+  }
+  const verdicts=new Set(Object.values(outcomes));
+  if (verdicts.size===1) return {status:pack.selection===null?'agree':'selected',value:[...verdicts][0],outcomes};
+  return {status:'ask',question:pack.question,outcomes};
+}
+
+function select(pack,id,statement) {
+  validate(pack);
+  insist(pack.selection===null,'decision already selected');
+  return validate({...pack,selection:{id,statement}});
+}
+
+const original = {"version": "handoff/0.1", "selection": null, "goal": "\u5224\u65ad\u540c\u7968\u4ef7\u7684\u540c\u884c\u4e58\u5ba2\u80fd\u5426\u5728\u9884\u7b97\u5185\u8d2d\u4e70\u8fd9\u4e00\u73ed\u8f66\u3002", "quote": "\u9884\u7b97\u6700\u591a 600 \u5143\u3002\u5148\u770b\u4e00\u4e2a\u4eba\u51fa\u884c\u3002", "inputs": {"budget": "nat", "fare": "nat", "travelers": "pos"}, "question": "600 \u5143\u662f\u6574\u5355\u7684\u4e0a\u9650\uff0c\u8fd8\u662f\u6bcf\u4f4d\u4e58\u5ba2\u7684\u4e0a\u9650\uff1f", "files": {}, "candidates": [{"id": "per_order", "label": "\u5168\u5355\u5171\u7528\u9884\u7b97", "expr": ["le", ["mul", ["var", "fare"], ["var", "travelers"]], ["var", "budget"]]}, {"id": "per_person", "label": "\u6bcf\u4eba\u5206\u522b\u8ba1\u9884\u7b97", "expr": ["le", ["var", "fare"], ["var", "budget"]]}]};
+const byId = id => document.getElementById(id);
+let current = original;
+function render() {
+  const choice=byId('choice').value;
+  current=choice?select(original,choice,byId('choice').selectedOptions[0].text):original;
+  const travelers=byId('people').valueAsNumber, fare=byId('fare').valueAsNumber;
+  const banner=byId('verdict');
+  if (!byId('people').validity.valid || !byId('fare').validity.valid || !Number.isInteger(travelers) || !Number.isInteger(fare)) {
+    byId('order').textContent=byId('person').textContent='—';byId('heading').textContent='输入待补全';
+    byId('detail').textContent='请输入 1 到 10000 的整数人数，以及 0 到 100000 的整数票价。';banner.className='verdict ask';return;
+  }
+  const inputs={budget:600,fare,travelers};
+  const both=evaluate(original,inputs).outcomes, result=evaluate(current,inputs);
+  const word=v=>v?'预算内':'超过预算';
+  byId('order').textContent=word(both.per_order);byId('person').textContent=word(both.per_person);
+  banner.className=result.status==='ask'?'verdict ask':'verdict';
+  byId('heading').textContent=({ask:'需要澄清',agree:'两种解释对当前输入达成一致',selected:'已采用你选择的规则'})[result.status];
+  byId('detail').textContent=result.question || ('本次判断：'+word(result.value)+'。');
+}
+['people','fare'].forEach(id=>byId(id).addEventListener('input',render));
+byId('choice').addEventListener('change',render);
+byId('save').addEventListener('click',()=>{
+  const url=URL.createObjectURL(new Blob([JSON.stringify(current,null,2)+'\n'],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download='budget.handoff.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+});render();
+</script></body></html>

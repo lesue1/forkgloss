@@ -1,0 +1,21 @@
+{
+  "inputs": 751,
+  "python_matches_oracle": 751,
+  "javascript_matches_oracle": 751,
+  "groups": {
+    "headers": 702,
+    "budget": 24,
+    "selection": 2,
+    "evidence": 1,
+    "missing": 1,
+    "invalid": 21
+  },
+  "outcomes": {
+    "agree": 645,
+    "ask": 81,
+    "selected": 2,
+    "review_evidence": 1,
+    "need_input": 1,
+    "invalid": 21
+  }
+}

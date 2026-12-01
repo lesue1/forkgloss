@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第五行该不该留下？</title><style>
+:root{color-scheme:light;--ink:#183831;--muted:#54655e;--bg:#f5f6ef;--line:#c3cec3}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "DM Sans","Microsoft YaHei",system-ui,sans-serif}main{max-width:830px;margin:auto;padding:clamp(18px,5vw,46px)}h1{margin:0;font-size:clamp(30px,6vw,54px);letter-spacing:-.05em}h2{font-size:18px;margin:0 0 7px}p{margin:4px 0 12px;color:var(--muted)}.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}.card{border:1px solid var(--line);background:white;border-radius:8px;padding:14px}ol{margin:0;padding-left:2.4rem}li{padding-left:.2rem;font-family:'IBM Plex Mono',monospace}li:last-child[data-diff]{background:#ffebc3}label{display:block;font-weight:650}select{max-width:100%;background:white;color:var(--ink);font:inherit;padding:8px;margin:5px 0 14px;border-radius:5px;border:1px solid #8a9e92}.result{padding:12px 15px;border-left:4px solid #3e7359;background:#e6efe4}.result strong{font-size:18px}footer{font-size:13px;color:var(--muted);margin-top:16px}@media(max-width:490px){.cards{gap:8px}.card{padding:8px}li{font-size:12px}ol{padding-left:1.5rem}h2{font-size:16px}}
+</style><main><h1>第五行该不该留下？</h1><p>同样四个输入，三列错开一位。文档可以理解为第一列到尾就结束，已有代码会等最后一列也结束。草稿暂按第一种理解实现。</p><div class="cards"><section class="card"><h2>当前实现 · 5 行</h2><ol id="current"></ol></section><section class="card"><h2>本地草稿 · 4 行</h2><ol id="draft"></ol></section></div>
+<label for="decision">模拟需求方回复</label><select id="decision"><option value="open">暂时没有回复</option><option value="first_column">第一列到尾就结束</option><option value="all_columns">等所有列结束</option></select>
+<section class="result" aria-live="polite"><strong id="status">等待用户决定</strong><p id="explain">草稿保留，原需求仍未决。</p></section><noscript>浏览器启用 JavaScript 后可查看和切换实测结果。</noscript><footer>数据来自同一份 more-itertools 源码在修改前后的实际执行。∅ 表示该列在这一行没有值。示例中的选择仅用于回放。</footer></main><script>
+const snapshot={"views": {"open": {"status": "awaiting_user", "assumed": "first_column", "question": "Should longest mode end with the first shifted column, or wait for all columns?"}, "first_column": {"status": "ready_for_review", "assumed": "first_column", "chosen": "first_column", "witness_expected": false, "statement": "Simulated choice: first_column"}, "all_columns": {"status": "revise_draft", "assumed": "first_column", "chosen": "all_columns", "witness_expected": true, "statement": "Simulated choice: all_columns"}}, "results": {"current": {"cases": 57, "rows": [[0, null, 1], [1, 0, 2], [2, 1, 3], [3, 2, null], [null, 3, null]]}, "draft": {"cases": 57, "rows": [[0, null, 1], [1, 0, 2], [2, 1, 3], [3, 2, null]]}}};
+for(const id of ['current','draft']){
+  const rows=snapshot.results[id].rows;
+  rows.forEach((row,i)=>{const li=document.createElement('li');li.textContent=row.map(v=>v===null?'∅':v).join('  ·  ');if(i===4)li.dataset.diff='yes';document.getElementById(id).append(li);});
+}
+const picker=document.getElementById('decision');
+function render(){
+  const state=snapshot.views[picker.value].status;
+  const words={awaiting_user:['等待用户决定','草稿保留，原需求仍未决。'],ready_for_review:['可以进入代码复核','模拟回复与假设一致，可以继续检查补丁及其测试。'],revise_draft:['草稿需要改写','模拟回复要求保留第 5 行，当前草稿会提前结束。']};
+  document.getElementById('status').textContent=words[state][0];document.getElementById('explain').textContent=words[state][1];
+}
+picker.addEventListener('change',render);render();
+</script></html>
