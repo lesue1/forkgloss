@@ -111,6 +111,8 @@ Two small local models each answered the same 18 cases in six formats. All 216 r
 
 In a [separate tool-choice replay](bench/tool-study.md), Qwen generated six MCP evaluations and delivered three correct judgments on the exact requested inputs. One more call returned the expected judgment for the wrong width. When the host [bound the input file](docs/mcp.md#bind-a-particular-request), Qwen obtained six correct, verifiable receipts in six cases. SmolLM2 generated no calls in either configuration. Direct host evaluation matched both actual more-itertools implementations on all six inputs.
 
+A [reciprocal writer–receiver pilot](next-trial/local-study.md) sent 12 actual model-written notes to the other model on three frozen issue threads. Compared with the same receiver answering without a note, none improved the answer and one changed a correct answer to a wrong one.
+
 ## Contributing and license
 
 A good first contribution is a small pair of plausible requirements that agree on the old input and disagree on a new one. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [roadmap](ROADMAP.md).
