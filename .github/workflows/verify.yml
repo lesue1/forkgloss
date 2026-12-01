@@ -17,3 +17,22 @@ jobs:
       - run: python3 -m venv "$RUNNER_TEMP/forkgloss-mcp"
       - run: '"$RUNNER_TEMP/forkgloss-mcp/bin/python" -m pip install mcp==2.3.0'
       - run: '"$RUNNER_TEMP/forkgloss-mcp/bin/python" tests/mcp_stdio.py'
+  sdk-install:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install build tools and exercise both SDK archives
+        shell: bash
+        run: |
+          python -m venv .venv-sdk
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            py=.venv-sdk/Scripts/python.exe
+          else
+            py=.venv-sdk/bin/python
+          fi
+          "$py" -m pip install setuptools==84.2.1 wheel==0.48.0
+          "$py" tests/sdk_install.py

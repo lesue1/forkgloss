@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import {readFileSync} from 'node:fs';
 import {evaluateRepository, distinguishRepository} from './repo.mjs';
 const args = process.argv.slice(2);
