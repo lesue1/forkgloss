@@ -103,6 +103,8 @@ The [offline receiver trial](bench/README.md) lets an organizer compare six cond
 
 A [notation experiment](bench/README.md#how-much-does-executable-notation-cost) rewrites the same rules as ordinary arithmetic. Across 18 matched prompts without observations, the prefix form used 5,763 text tokens with o200k_base, infix used 5,253, and precise prose used 3,812. All 36 conversions, including prompts with observations, reconstructed the original prompts exactly. Receiver accuracy with the new notation and cross-provider performance remain open. The test suite runs locally.
 
+The [official TOON codec comparison](bench/README.md#matched-toon-baseline) uses the same descriptive handoffs as compact JSON. With o200k_base, TOON used 23 more tokens across 18 prompts without observations and 121 fewer with observations. The report includes the extra cost of introducing the format in every prompt.
+
 ## Contributing and license
 
 A good first contribution is a small pair of plausible requirements that agree on the old input and disagree on a new one. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [roadmap](ROADMAP.md).

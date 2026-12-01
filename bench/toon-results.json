@@ -1,0 +1,49 @@
+{
+  "sdk": "@toon-format/toon@4.4.0",
+  "seed": 17051503641157584526,
+  "unique_segments": 45,
+  "arms": {
+    "json": {
+      "cases": 18,
+      "prompt_set_sha256": "c63807a09a25946d84d22f6c194329e23bda7d281d9addacf2ff43d82f3b0da4",
+      "utf8_bytes": 18037,
+      "cl100k_base": 3879,
+      "o200k_base": 3897
+    },
+    "json+witness": {
+      "cases": 18,
+      "prompt_set_sha256": "99656def76663b1d31415a2735ce6f312fda5d2f35dd2687cdd9d5e8cc9126d4",
+      "utf8_bytes": 22783,
+      "cl100k_base": 5239,
+      "o200k_base": 5257
+    },
+    "toon": {
+      "cases": 18,
+      "prompt_set_sha256": "5299e8f46f4259b3c3cbe0c56670beaaabf2a72cc57f41c311b83a2dee61c94c",
+      "utf8_bytes": 17653,
+      "cl100k_base": 3902,
+      "o200k_base": 3920
+    },
+    "toon+witness": {
+      "cases": 18,
+      "prompt_set_sha256": "62136cbe55a424517be673dcadd45a07014b8012181915d4c9d2946e5feb73c2",
+      "utf8_bytes": 21481,
+      "cl100k_base": 5118,
+      "o200k_base": 5136
+    },
+    "toon-guided": {
+      "cases": 18,
+      "prompt_set_sha256": "6d8677820995a1f383f9620f86a365fffc0e10ffcc82a1766db4fb2d3284c3e4",
+      "utf8_bytes": 22225,
+      "cl100k_base": 4892,
+      "o200k_base": 4892
+    },
+    "toon-guided+witness": {
+      "cases": 18,
+      "prompt_set_sha256": "c7f373453fdd90a8553e7adc8e942ebfa4e27a4ca77edf150450c65d81182b73",
+      "utf8_bytes": 26053,
+      "cl100k_base": 6108,
+      "o200k_base": 6108
+    }
+  }
+}

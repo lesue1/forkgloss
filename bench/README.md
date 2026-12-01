@@ -76,3 +76,24 @@ python bench/notation.py --tokens --check
 ```
 
 The [machine-readable results](notation-results.json) include the corpus seed, case counts and per-condition hashes.
+
+## Matched TOON baseline
+
+Serialize the same descriptive handoff, prior observations and continuation input with the [upstream TOON SDK](https://github.com/toon-format/toon) at version 4.4.0. All 45 distinct structured values decoded to the original JSON values. The surrounding task and response instructions stay in English. Each condition covers the same 18 cases as the descriptive JSON baseline. One TOON condition supplies only the encoded data. A second includes a 254-byte reading guide on every ticket so the receiver can start in a fresh context.
+
+| Representation | UTF-8 bytes | o200k_base | UTF-8 bytes with observations | o200k_base with observations |
+| --- | ---: | ---: | ---: | ---: |
+| Compact JSON | 18,037 | 3,897 | 22,783 | 5,257 |
+| TOON | 17,653 | 3,920 | 21,481 | 5,136 |
+| TOON plus per-ticket guide | 22,225 | 4,892 | 26,053 | 6,108 |
+
+TOON without a guide used fewer bytes in both settings. Its token count on this vocabulary increased by 23 without observations and decreased by 121 with observations. These cases contain short nested objects and only two prior observations. Neither condition measures TOON on large tables or a receiver's task accuracy. The [complete results](toon-results.json) also include cl100k_base.
+
+```sh
+python bench/toon.py --check
+npm install --prefix .toon-sdk --no-save --ignore-scripts --no-audit --no-fund @toon-format/toon@4.4.0
+python -m pip install tiktoken==0.12.0
+python bench/toon.py --sdk .toon-sdk --tokens --check
+```
+
+The first command rebuilds the complete prompts from the [archived upstream encodings](toon-segments.json) and checks their hashes without downloading a dependency. The last command reruns the upstream encoder and decoder on every unique value and verifies both tokenizers.
