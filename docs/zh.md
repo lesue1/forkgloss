@@ -43,3 +43,9 @@ python handoff.py witness examples/headers.handoff.json examples/scenarios.json 
 ```
 
 输出中的 `ask` 表示两条 4 字节记录让两种解释第一次产生了不同结果。要核对 Python 和 JavaScript、草稿补丁及公开数据，安装 Node 18+ 和 Git 后运行 `python verify.py`。
+
+## 比较接手效果
+
+运行 `python bench/receiver.py prepare trial-out`，会得到六份接手者题包和一份组织者评分表。每份题包包含 18 个任务。只给接手者对应题包，在独立会话中留存原始答卷。六个条件比较精确自然语言、描述性 JSON 和带可执行规则的 JSON，并分别控制是否附带历史样例。
+
+在一次熟悉题型的会话内试跑中，修正标签偏差后六种条件都答对了分到的三道题。对同一组 18 道题，单加可执行规则和指令使输入从自然语言的 17,839 字节增至 24,973 字节。这项小试验尚不能估计换模型接手真实代码后的收益。[实验说明与原始答卷](../bench/README.md)
