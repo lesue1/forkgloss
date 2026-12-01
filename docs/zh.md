@@ -79,3 +79,7 @@ Qwen2.5-0.5B 和 SmolLM2-360M 各自对 18 道题的六种写法作答。216 次
 ## 用自己的项目做盲测
 
 如果你有一条后来才澄清的需求，可以在模型作答前固定原始材料、后续问题和答案，先公开一串校验值。等接手模型和无便签对照都答完，再公开原文件和校验用的随机密钥，其他人就能核对前后是否为同一份材料。命令只需要 Python 标准库。[提交案例和复核方法](community.md#bring-a-held-out-case)
+
+## 安装到自己的项目
+
+在应用的 Python 虚拟环境中运行 `python -m pip install /path/to/forkgloss`，即可通过 `from forkgloss import evaluate` 调用解释器。Node 项目可以先在源码目录运行 `npm pack`，再从应用目录运行 `npm install /path/to/forkgloss-0.2.0.tgz`。两个 SDK 都支持核对仓库文件并返回需要澄清的输入。源码包可直接本地安装。[Python 和 JavaScript 示例](../README.md#use-forkgloss-in-another-project)
