@@ -58,6 +58,16 @@ The receiver can replay the two inputs on the same handoff. Both files use compa
 python export_note.py write examples/stagger/local-draft.json --repo examples/repo -o handoff.md
 ```
 
+### Verify a portable note before resuming
+
+```sh
+python export_note.py write examples/stagger/local-draft.json --portable --repo examples/repo -o portable.md
+python export_note.py inspect portable.md --repo examples/repo
+python export_note.py recover portable.md --require-body --repo examples/repo -o recovered.json
+```
+
+New notes bind the readable Markdown and embedded JSON with a checksum. If only the readable quote changes, inspection reports `body: changed` and recovery stops. The report separately lists changed repository files. Old portable notes remain readable; their Markdown is reported as `unverified_legacy`. [Portable note format and exit codes](docs/spec.md#portable-markdown)
+
 ## What is implemented
 
 The experimental format represents a binary decision over bounded integer inputs. Authors supply the alternatives and their executable predicates. If an important interpretation is missing, evaluation can report agreement too readily.

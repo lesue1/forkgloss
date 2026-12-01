@@ -49,3 +49,7 @@ python handoff.py witness examples/headers.handoff.json examples/scenarios.json 
 运行 `python bench/receiver.py prepare trial-out`，会得到六份接手者题包和一份组织者评分表。每份题包包含 18 个任务。只给接手者对应题包，在独立会话中留存原始答卷。六个条件比较精确自然语言、描述性 JSON 和带可执行规则的 JSON，并分别控制是否附带历史样例。
 
 在一次熟悉题型的会话内试跑中，修正标签偏差后六种条件都答对了分到的三道题。对同一组 18 道题，单加可执行规则和指令使输入从自然语言的 17,839 字节增至 24,973 字节。这项小试验尚不能估计换模型接手真实代码后的收益。[实验说明与原始答卷](../bench/README.md)
+
+## 核对便签正文和机器记录
+
+用 `python export_note.py inspect portable.md --repo examples/repo` 分别检查正文、嵌入记录和当前仓库。例如有人只改了可见的预算，输出会给出 `body: changed`，恢复会提示正文校验失败。换行符从 LF 换为 Windows 的 CRLF 仍可正常恢复。旧便签只有机器记录校验，会标为 `unverified_legacy`；若接手流程要求正文也可核验，可在 `recover` 后加 `--require-body`。校验值与便签一起保存，验证作者身份另需可信来源。
