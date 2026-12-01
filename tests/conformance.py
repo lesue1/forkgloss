@@ -63,6 +63,22 @@ def fixtures(other_repo):
     bad = copy.deepcopy(header)
     bad['candidates'][1]['id'] = bad['candidates'][0]['id']
     add('invalid', bad, x, dict(status='invalid'))
+    cache = json.loads((EX / 'cache.handoff.json').read_text(encoding='utf-8'))
+    legacy = json.loads((EX / 'cache.v1.handoff.json').read_text(encoding='utf-8'))
+    for age, idle, ttl in itertools.product((0, 1, MAX - 1, MAX), (0, 1, MAX - 1, MAX), (1, MAX - 1, MAX)):
+        if idle <= age:
+            values = dict(age=age, idle=idle, ttl=ttl)
+            predictions = dict(fixed_strict=age < ttl, fixed_inclusive=age <= ttl, sliding_strict=idle < ttl)
+            add('strict_boundary', cache, values, open_answer(cache, predictions))
+    upper = dict(age=MAX, idle=MAX, ttl=MAX)
+    add('strict_boundary', select(cache, 'fixed_strict', 'Expire at the boundary.'), upper,
+        dict(status='selected',value=False,outcomes={'fixed_strict':False}))
+    add('strict_boundary', legacy, upper, dict(status='invalid'))
+    add('strict_boundary', dict(cache, version='handoff/0.1'), upper, dict(status='invalid'))
+    add('strict_boundary', cache, {'ttl':MAX}, dict(status='need_input',fields=['age','idle']))
+    bad = copy.deepcopy(cache)
+    bad['candidates'][0]['expr'] = ['lt', ['le', ['lit', 1], ['lit', 2]], ['var', 'ttl']]
+    add('strict_boundary', bad, upper, dict(status='invalid'))
     return items
 
 

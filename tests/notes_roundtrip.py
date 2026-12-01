@@ -15,6 +15,12 @@ REPO=EX/'repo'
 
 
 class Notes(unittest.TestCase):
+    def test_strict_cache_note_roundtrip(self):
+        pack = json.loads((ROOT/'examples/cache.handoff.json').read_text(encoding='utf-8'))
+        note = render(pack, ROOT, portable=True)
+        self.assertIn('(age < ttl)', note)
+        self.assertEqual(recover(note, ROOT, require_body=True), pack)
+
     def test_roundtrip(self):
         for source in ('headers.handoff.json','budget.handoff.json','stagger/local-draft.json'):
             with self.subTest(source=source):

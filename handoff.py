@@ -1,4 +1,4 @@
-"""Reference interpreter and offline CLI for handoff/0.1."""
+"""Reference interpreter and offline CLI for Forkgloss handoffs."""
 import argparse
 import hashlib
 import json
@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import sys
 
+VERSIONS = ("handoff/0.1", "handoff/0.2")
 MAX = 2**31 - 1
 NAME = re.compile(r"[a-z][a-z0-9_]{0,39}")
 PART = re.compile(r"[A-Za-z0-9_.-]+")
@@ -35,7 +36,7 @@ def named(value):
     require(type(value) is str and NAME.fullmatch(value), "invalid identifier")
 
 
-def expression(node, types, values=None, depth=0):
+def expression(node, types, values=None, depth=0, version="handoff/0.1"):
     require(depth <= 24 and type(node) is list and 2 <= len(node) <= 3, "invalid expression")
     op, *args = node
     if op == "lit" and len(args) == 1:
@@ -53,11 +54,14 @@ def expression(node, types, values=None, depth=0):
         elif op == "count":
             value = len(value)
         return "nat", nat(value)
-    require(op in ("add", "mul", "le") and len(args) == 2, "invalid operation")
-    left, right = [expression(arg, types, values, depth + 1) for arg in args]
+    binary = op in ("add", "mul", "le") or (op == "lt" and version == "handoff/0.2")
+    require(binary and len(args) == 2, "invalid operation")
+    left, right = [expression(arg, types, values, depth + 1, version) for arg in args]
     require(left[0] == right[0] == "nat", "numeric operands required")
     if op == "le":
         return "bool", left[1] <= right[1]
+    if op == "lt":
+        return "bool", left[1] < right[1]
     if values is None:
         return "nat", 0
     return "nat", nat(left[1] + right[1] if op == "add" else left[1] * right[1])
@@ -65,7 +69,7 @@ def expression(node, types, values=None, depth=0):
 
 def validate(pack):
     shape(pack, "version goal quote inputs candidates question selection files")
-    require(pack["version"] == "handoff/0.1", "unsupported version")
+    require(pack["version"] in VERSIONS, "unsupported version")
     for field in ("goal", "quote", "question"):
         text(pack[field])
     types = pack["inputs"]
@@ -82,7 +86,7 @@ def validate(pack):
         require(item["id"] not in ids, "repeated candidate")
         ids.add(item["id"])
         text(item["label"])
-        require(expression(item["expr"], types)[0] == "bool", "predicate required")
+        require(expression(item["expr"], types, version=pack["version"])[0] == "bool", "predicate required")
     choice = pack["selection"]
     if choice is None:
         require(len(ids) >= 2, "open decision needs alternatives")
@@ -144,7 +148,7 @@ def _evaluate_inputs(pack, inputs):
     for candidate in pack["candidates"]:
         cid = candidate["id"]
         if selected is None or cid == selected["id"]:
-            outcomes[cid] = expression(candidate["expr"], schema, inputs)[1]
+            outcomes[cid] = expression(candidate["expr"], schema, inputs, version=pack["version"])[1]
     if len(set(outcomes.values())) == 1:
         return {"status": "selected" if selected else "agree", "value": next(iter(outcomes.values())),
                 "outcomes": outcomes}

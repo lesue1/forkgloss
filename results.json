@@ -1,21 +1,22 @@
 {
-  "inputs": 751,
-  "python_matches_oracle": 751,
-  "javascript_matches_oracle": 751,
+  "inputs": 786,
+  "python_matches_oracle": 786,
+  "javascript_matches_oracle": 786,
   "groups": {
     "headers": 702,
     "budget": 24,
     "selection": 2,
     "evidence": 1,
     "missing": 1,
-    "invalid": 21
+    "invalid": 21,
+    "strict_boundary": 35
   },
   "outcomes": {
-    "agree": 645,
-    "ask": 81,
-    "selected": 2,
+    "agree": 662,
+    "ask": 94,
+    "selected": 3,
     "review_evidence": 1,
-    "need_input": 1,
-    "invalid": 21
+    "need_input": 2,
+    "invalid": 24
   }
 }

@@ -48,6 +48,16 @@ class Notation(unittest.TestCase):
         self.assertEqual(parse_predicate(' a\t* (2\n+3) <= b ', TYPES),
                          ['le', ['mul', A, ['add', ['lit', 2], ['lit', 3]]], ['var', 'b']])
 
+    def test_versioned_strict_comparison(self):
+        types = {'age':'nat','ttl':'pos'}
+        tree = ['lt', ['var','age'], ['var','ttl']]
+        self.assertEqual(format_predicate(tree,types,'handoff/0.2'),'age < ttl')
+        self.assertEqual(parse_predicate('age < ttl',types,'handoff/0.2'),tree)
+        with self.assertRaises(ValueError):
+            parse_predicate('age < ttl',types)
+        with self.assertRaises(ValueError):
+            format_predicate(tree,types,'handoff/0.1')
+
     def test_invalid_text_domains_and_depth(self):
         for source in ('', 'a', 'a <= a <= a', '1 < 2', '00 <= 2', '-1 <= 0', '1.5 <= b',
                        '2147483648 <= a', 'unknown <= 2', 'sum(a) <= 2', 'sum(items + 1) <= 5',

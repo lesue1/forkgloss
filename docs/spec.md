@@ -1,10 +1,10 @@
-# Experimental semantics · handoff/0.1
+# Experimental semantics · handoff/0.1 and handoff/0.2
 
 A document represents **one binary decision on a particular input**. Its wire form is a UTF-8 JSON object. The textual syntax currently reuses compact or formatted JSON. The semantic unit is a set of executable candidate predicates, the user's recorded statement, optional repository references and an optional explicit selection. A host can compose multiple documents externally. The format currently does not encode arbitrary natural language, overwrite decisions, or infer a complete set of candidates.
 
 | Field | Contract |
 | --- | --- |
-| version | Exact string `handoff/0.1`. |
+| version | Exact string `handoff/0.1` or `handoff/0.2`. The version determines the allowed operators. |
 | goal, quote, question | Nonblank text carrying the decision being evaluated, the saved source excerpt and the clarification question. Preserve the original quote. An excerpt is the writer's record; the format does not authenticate an utterance. |
 | inputs | Map of 1–32 named inputs. A name or candidate ID matches `[a-z][a-z0-9_]{0,39}`. |
 | files | Up to 32 repository-relative paths and their lowercase SHA-256 hashes over exact bytes. Paths use forward-slash components of ASCII letters, digits, dots, underscores or hyphens, excluding empty components, dot and dot-dot. Every listed file is required for this decision. Identical checked bytes establish file identity; they do not establish that a proposed interpretation is complete or correct. |
@@ -20,6 +20,9 @@ Objects use exactly the declared fields. Emit unique JSON member names. Callers 
 | ["sum", name], ["count", name] | Sum or length of a declared array |
 | ["add", a, b], ["mul", a, b] | Integer sum or product |
 | ["le", a, b] | Boolean result of a ≤ b |
+| ["lt", a, b] | Boolean result of a < b. Available from handoff/0.2. |
+
+Version 0.2 adds one operator. Strict comparison reads two bounded natural-number operands directly. For example, age and TTL can both equal 2³¹−1: `lt(age, ttl)` is false while `le(age, ttl)` is true. An authored `add(age, 1)` at that input still overflows in both versions. A 0.1 reader rejects a 0.2 document. The updated interpreters accept 0.1 documents under their original rules.
 
 A root expression must be Boolean. Internal nodes may nest to depth 24, counting the root at depth zero. All branches are validated for well-formedness before a decision, including unselected branches. Values of selected branches are evaluated for the given input. Malformed documents or inputs raise errors through the SDKs and cause a nonzero CLI exit.
 

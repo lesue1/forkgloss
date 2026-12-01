@@ -44,11 +44,11 @@ node cli.mjs distinguish examples/cache.handoff.json examples/cache.scenarios.js
 
 | What the receiver gets in this authored example | Inputs sent | Candidate pairs separated | Handoff + inputs, UTF-8 bytes |
 | --- | ---: | ---: | ---: |
-| All supplied observations | 4 | 3/3 | 907 |
-| First disagreement | 1 | 2/3 | 820 |
-| Selected witnesses | 2 | 3/3 | 849 |
+| All supplied observations | 4 | 3/3 | 871 |
+| First disagreement | 1 | 2/3 | 784 |
+| Selected witnesses | 2 | 3/3 | 813 |
 
-The receiver can replay the two inputs on the same handoff. Both files use compact JSON for this measurement. The byte counts exclude the optional diagnostic report. [Reproduce the comparison](study/witness_coverage.py) or [try removing an observation](https://lesue1.github.io/forkgloss/witness-lab.html).
+The 0.2 cache fixture uses a native strict comparison and can evaluate the maximum allowed age, 2,147,483,647. The receiver can replay the two inputs on the same handoff. Both files use compact JSON for this measurement. The byte counts exclude the optional diagnostic report. [Reproduce the comparison](study/witness_coverage.py) or [try removing an observation](https://lesue1.github.io/forkgloss/witness-lab.html).
 
 ## Hand off real work
 
@@ -97,7 +97,7 @@ Run all offline checks from a fresh checkout with Python, Node and Git installed
 python verify.py
 ```
 
-- The two interpreters match the expected results on [751 deterministic cases](results.json).
+- The two interpreters match the expected results on [786 deterministic cases](results.json).
 - [An upstream issue replay](study/patch-results.json) compares the original code and a local draft on 57 cases each. The differing fifth row is visible in both the returned arrays and the demo.
 - [A three-thread extraction study](study/extraction.md) documents where one writer lost details. [A separate analysis](evidence/opencheckpoint/report.md) recomputes results from previously published OpenCheckpoint data. A prospective cross-provider study is [specified but unrun](next-trial/protocol.md).
 

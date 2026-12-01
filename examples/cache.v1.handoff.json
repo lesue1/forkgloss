@@ -1,0 +1,17 @@
+{
+  "version": "handoff/0.1",
+  "goal": "Decide whether an existing cache entry can be reused.",
+  "quote": "Keep entries fresh for ten seconds. A read two seconds after insertion should hit.",
+  "question": "Does the entry expire at the ten-second boundary, after it, or ten seconds after the most recent access?",
+  "inputs": {"age": "nat", "idle": "nat", "ttl": "pos"},
+  "files": {},
+  "selection": null,
+  "candidates": [
+    {"id": "fixed_strict", "label": "Fixed lifetime, expires at the boundary",
+     "expr": ["le", ["add", ["var", "age"], ["lit", 1]], ["var", "ttl"]]},
+    {"id": "fixed_inclusive", "label": "Fixed lifetime, fresh through the boundary",
+     "expr": ["le", ["var", "age"], ["var", "ttl"]]},
+    {"id": "sliding_strict", "label": "Lifetime since last access, expires at the boundary",
+     "expr": ["le", ["add", ["var", "idle"], ["lit", 1]], ["var", "ttl"]]}
+  ]
+}
