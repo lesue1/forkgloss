@@ -18,7 +18,13 @@ function fields(v, names) {
   const keys = names.split(' ');
   insist(object(v) && Object.keys(v).length === keys.length && keys.every(k => Object.hasOwn(v,k)), 'invalid object fields');
 }
-function nonblank(v) { insist(typeof v === 'string' && v.trim().length > 0, 'expected nonblank text'); }
+// Keep this explicit wire profile in sync with the Python SDK.
+const NONBLANK = /[^\u0009-\u000d\u001c-\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]/u;
+const SURROGATE = /[\ud800-\udfff]/u;
+function validateText(value) {
+  insist(typeof value === 'string' && NONBLANK.test(value), 'expected nonblank text');
+  insist(!SURROGATE.test(value), 'expected Unicode scalar text');
+}
 function named(v) { insist(typeof v === 'string' && v.length >= 1 && v.length <= 40 && /^[a-z]/u.test(v) && !/[^a-z0-9_]/u.test(v), 'invalid identifier'); }
 function nat(v) { insist(Number.isInteger(v) && v >= 0 && v <= MAX, 'value outside unsigned 31-bit integer range'); return v; }
 
@@ -49,7 +55,7 @@ function expression(node, types, values = null, depth = 0, version = 'handoff/0.
 function validate(pack) {
   fields(pack,'version goal quote inputs candidates question selection files');
   insist(['handoff/0.1','handoff/0.2'].includes(pack.version),'unsupported version');
-  [pack.goal,pack.quote,pack.question].forEach(nonblank);
+  [pack.goal,pack.quote,pack.question].forEach(validateText);
   const types = pack.inputs;
   insist(object(types) && Object.keys(types).length > 0 && Object.keys(types).length <= 32,'invalid input schema');
   for (const [name,type] of Object.entries(types)) {
@@ -58,14 +64,14 @@ function validate(pack) {
   const ids = new Set();
   insist(Array.isArray(pack.candidates) && pack.candidates.length > 0 && pack.candidates.length <= 16,'invalid candidate list');
   for (const item of pack.candidates) {
-    fields(item,'id label expr'); named(item.id); nonblank(item.label);
+    fields(item,'id label expr'); named(item.id); validateText(item.label);
     insist(!ids.has(item.id),'repeated candidate'); ids.add(item.id);
     insist(expression(item.expr,types,null,0,pack.version)[0] === 'bool','predicate required');
   }
   if (pack.selection === null) insist(ids.size >= 2,'open decision needs alternatives');
   else {
     fields(pack.selection,'id statement'); named(pack.selection.id);
-    insist(ids.has(pack.selection.id),'unknown selected candidate'); nonblank(pack.selection.statement);
+    insist(ids.has(pack.selection.id),'unknown selected candidate'); validateText(pack.selection.statement);
   }
   insist(object(pack.files) && Object.keys(pack.files).length <= 32,'invalid file manifest');
   for (const [name,digest] of Object.entries(pack.files)) {

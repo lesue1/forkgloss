@@ -1,6 +1,6 @@
 {
   "name": "forkgloss",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Evaluate competing interpretations of an unresolved requirement",
   "type": "module",
   "license": "MIT",

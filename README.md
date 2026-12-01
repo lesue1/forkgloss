@@ -35,7 +35,7 @@ To give a coding assistant the same interpreter, configure the [local MCP server
 
 ## Use Forkgloss in another project
 
-Install the Python SDK in your application's virtual environment from a local checkout. It has no runtime dependencies.
+Download the wheel or npm archive from [GitHub Releases](https://github.com/lesue1/forkgloss/releases). Both SDKs have zero runtime dependencies. To install Python from a local checkout, run this in your application's virtual environment.
 
 ```sh
 python -m pip install /path/to/forkgloss
@@ -49,7 +49,7 @@ result = evaluate(handoff, {"sizes": [4, 4], "header": 2, "cap": 10}, repo_path)
 
 Here `handoff` is the parsed [header example](examples/headers.handoff.json) and `repo_path` points to its [evidence checkout](examples/repo). The result is `ask` with one true and one false prediction. Use `forkgloss run HANDOFF.json INPUT.json --repo REPO` from a shell.
 
-For Node 18+, run `npm pack` in the Forkgloss checkout. In your own JavaScript project, run `npm install /path/to/forkgloss-0.2.0.tgz`. Both SDKs install from source without a package registry release.
+For Node 18+, run `npm pack` in the Forkgloss checkout. In your own JavaScript project, run `npm install /path/to/forkgloss-0.2.1.tgz`. Both SDKs install from source without a package registry release.
 
 ```js
 import { evaluateRepository } from 'forkgloss/repository';
@@ -123,7 +123,7 @@ Run all offline checks from a fresh checkout with Python, Node and Git installed
 python verify.py
 ```
 
-- The two interpreters match the expected results on [786 deterministic cases](results.json).
+- The two interpreters match the expected results on [786 deterministic cases](results.json). A separate suite checks [308 Unicode field cases](tests/text_interop.py), including preservation of Chinese text, emoji sequences and combining marks.
 - [An upstream issue replay](study/patch-results.json) compares the original code and a local draft on 57 cases each. The differing fifth row is visible in both the returned arrays and the demo.
 - [A three-thread extraction study](study/extraction.md) documents where one writer lost details. [A separate analysis](evidence/opencheckpoint/report.md) recomputes results from previously published OpenCheckpoint data. A prospective cross-provider study is [specified but unrun](next-trial/protocol.md).
 
