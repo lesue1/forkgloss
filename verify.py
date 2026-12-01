@@ -25,6 +25,7 @@ def main():
         ('bench/reproduce.py', 'bench/results.json'),
         ('bench/local_score.py', 'bench/local-results.json'),
         ('bench/shape_score.py', 'bench/shape-results.json'),
+        ('bench/tool_score.py', 'bench/tool-results.json'),
         ('evidence/opencheckpoint/recompute.py', 'evidence/opencheckpoint/derived.json'),
     ]:
         check_outputs(script, expected_path)
