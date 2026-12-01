@@ -11,6 +11,8 @@ Suppose a user says to include a two-byte header in a ten-byte limit. One four-b
 | One 4-byte record | 6 bytes, fits | 6 bytes, fits | `agree` for this input |
 | Two 4-byte records | 10 bytes, fits | 12 bytes, too large | `ask`, with the question and both results |
 
+[Try the budget handoff](https://lesue1.github.io/forkgloss/offline-handoff.html) · [Replay the code patch](https://lesue1.github.io/forkgloss/draft-review.html) · [中文指南](docs/zh.md)
+
 ## Run it in a minute
 
 Clone the repository and run the Python 3.11+ reference implementation. It uses the standard library.
