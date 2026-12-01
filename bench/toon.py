@@ -60,7 +60,7 @@ def encode_with_sdk(path, values):
     return json.loads(result.stdout)
 
 
-def measure(records, segments, encodings=None):
+def corpus(records, segments):
     arms = defaultdict(dict)
     for original_arm, case, prompt, ids in records:
         texts = [segments[ident] for ident in ids]
@@ -72,6 +72,11 @@ def measure(records, segments, encodings=None):
         suffix = '+witness' if len(texts) == 3 else ''
         arms['toon' + suffix][case] = GUIDE_PREFIX + body
         arms['toon-guided' + suffix][case] = GUIDE_PREFIX + TOON_GUIDE + body
+    return arms
+
+
+def measure(records, segments, encodings=None):
+    arms = corpus(records, segments)
     return {'sdk': '@toon-format/toon@4.4.0', 'seed': RUNS[1][2], 'unique_segments': len(segments),
             'arms': summarize(arms, encodings)}
 

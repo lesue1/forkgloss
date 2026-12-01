@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Receiver lab · Forkgloss</title>
+<style>
+:root{color-scheme:light;--paper:#f6f5ee;--card:#fffef8;--ink:#18352d;--muted:#536257;--line:#ccd3c7;--green:#1a634b;--mono:"IBM Plex Mono",ui-monospace,monospace;font:16px/1.5 "DM Sans",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink)}main{max-width:1120px;margin:0 auto;padding:0 clamp(16px,4vw,52px) 36px}nav,footer,.settings,.meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap}nav{justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)}nav a{color:var(--ink);font-weight:750;text-decoration:none;letter-spacing:-.04em;font-size:20px}nav a span{font-weight:450;color:var(--muted)}a{color:var(--green)}button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;min-height:42px;padding:7px 10px}button,select,summary{cursor:pointer}button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3a805f;outline-offset:3px}header{padding:clamp(23px,4vw,46px) 0 10px}h1{font:500 clamp(34px,5.4vw,59px)/1.08 Georgia,"Noto Serif CJK SC",serif;letter-spacing:-.045em;margin:0 0 12px}header p,footer{color:var(--muted);max-width:75ch;margin:0}label{display:grid;gap:4px;font-size:14px;color:var(--muted);font-weight:600;min-width:0}label select{width:100%;font-weight:400;font-size:15px}.question{display:grid;grid-template-columns:minmax(160px,.47fr) minmax(0,1fr);align-items:start;gap:20px;margin:20px 0;padding:15px 0;border-block:1px solid var(--line)}h2,h3{font-size:15px;margin:0 0 6px}pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;font:13px/1.64 var(--mono)}.comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{border:1px solid var(--line);border-radius:10px;padding:clamp(14px,2.3vw,23px);background:var(--card);min-width:0}.settings{align-items:end;margin-bottom:14px}.settings label{flex:1 1 135px}.outcome{font-weight:700;font-size:15px}.outcome[data-kind="correct"]{color:var(--green)}.outcome[data-kind="wrong"],.outcome[data-kind="invalid"],.outcome[data-kind="fenced"]{color:#88491a}.meta{font:12px/1.5 var(--mono);color:var(--muted);gap:8px;margin:5px 0 16px}.answer{border-left:3px solid var(--line);padding-left:11px}.card details{margin-top:18px;border-top:1px solid var(--line);padding-top:10px}.card details summary{color:var(--green);font-weight:600}.card details pre{margin-top:10px;color:var(--muted)}footer{font-size:14px;margin:22px 0;align-items:baseline}footer p{margin:0}#notice{color:#754421;margin:0 0 14px}#ref{font-size:14px}
+@media(max-width:700px){.comparison{grid-template-columns:1fr}.question{grid-template-columns:1fr;gap:10px}.settings label{flex-basis:125px}header{padding-top:24px}}
+</style>
+</head>
+<body><main>
+<nav><a href="https://github.com/lesue1/forkgloss">Forkgloss <span>/ Receiver lab</span></a><button id="lang" type="button"></button></nav>
+<header><h1 id="title">How did two models read the same handoff?</h1><p id="lead"></p></header>
+<section class="question"><label><span id="case-label"></span><select id="case"></select></label><div><h2 id="ref-label"></h2><pre id="ref"></pre></div></section>
+<p id="notice" hidden></p>
+<section id="cards" class="comparison" aria-label="Paired responses"></section>
+<footer><a id="protocol" href="https://github.com/lesue1/forkgloss/blob/main/bench/local-protocol.md"></a><a id="loglink" href="https://github.com/lesue1/forkgloss/tree/main/bench"></a></footer>
+<noscript>Enable JavaScript to inspect the recorded responses. 请开启 JavaScript 以查看逐题记录。</noscript>
+</main>
+<script type="application/json" id="archive">__ARCHIVE__</script>
+<script>
+const data = JSON.parse(document.getElementById('archive').textContent);
+const el = id => document.getElementById(id);
+const words = {
+ en:{title:'How did two models read the same handoff?',lead:'Compare 216 single-prompt answers and 36 follow-ups with a constrained JSON response. Each receiver started fresh. Choose a case to inspect the prompt and the actual reply.',caseLabel:'Case',ref:'Expected JSON',model:'Receiver',form:'Handoff format',reply:'Recorded answer',prompt:'Complete prompt',schema:'Output constraint',protocol:'Study protocol',logs:'Raw logs and scorer',input:'input',output:'output',tokens:'tokens',cap:'Output limit reached',notice:'The saved quote specifies ten seconds; the constructed input can supply a different TTL.',family:{batch:'Batch header',cache:'Cache expiry',stagger:'Numbered row'},forms:['Precise prose','Compact JSON','Prefix rules','Infix rules','TOON','TOON + guide','Prose + output schema'],states:{correct:'Exact match',wrong:'Valid JSON · wrong answer',fenced:'Invalid format · exact after removing fence',invalid:'Invalid response format'}},
+ zh:{title:'两个模型如何理解同一份交接？',lead:'这里有 18 道题的 216 份原始回答，以及加上 JSON 输出约束后的 36 份回答。每题都从新对话开始。选一道题，就能核对完整提示与模型原话。',caseLabel:'题目',ref:'预期 JSON',model:'接收模型',form:'交接写法',reply:'模型原始回答',prompt:'查看完整提示词',schema:'输出约束',protocol:'预登记实验方案',logs:'原始日志和评分程序',input:'输入',output:'输出',tokens:'token',cap:'达到输出上限',notice:'历史原话指定十秒，本题构造的输入可能给出不同的缓存时长。',family:{batch:'批次开销',cache:'缓存过期',stagger:'输出行数'},forms:['精确自然语言','紧凑 JSON','前缀规则','中缀算式','TOON','TOON 含语法说明','自然语言 + 输出约束'],states:{correct:'严格匹配',wrong:'JSON 结构有效，答案有误',fenced:'格式有误，去掉代码围栏后匹配',invalid:'回答格式不符合要求'}}
+};
+let lang = navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en';
+const current = [{model:'qwen',form:'prose'},{model:'smollm2',form:'prose'}];
+let chosen = Object.keys(data.cases).sort()[0];
+const openPrompts = [false,false];
+function node(tag,text,cls) {
+ const item = document.createElement(tag);
+ if (text !== undefined) item.textContent = text;
+ if (cls) item.className = cls;
+ return item;
+}
+function options(select,values,selected) {
+ select.replaceChildren(...values.map(([key,text]) => {
+  const opt = node('option',text); opt.value=key; return opt;
+ }));
+ select.value=selected;
+}
+function chooser(title,values,selected,changed) {
+ const label=node('label'); const select=node('select');
+ label.append(node('span',title),select); options(select,values,selected);
+ select.addEventListener('change',()=>changed(select.value)); return label;
+}
+function card(index) {
+ const w=words[lang], pick=current[index], record=data.cases[chosen];
+ const row=record.replies[pick.model][pick.form], section=node('article',undefined,'card');
+ const settings=node('div',undefined,'settings');
+ function select(field,value){pick[field]=value; updateCard(index,field);}
+ settings.append(chooser(w.model,Object.entries(data.models),pick.model,v=>select('model',v)),
+                 chooser(w.form,data.forms.map((f,i)=>[f,w.forms[i]]),pick.form,v=>select('form',v)));
+ const status=node('div',w.states[row.status],'outcome');status.dataset.kind=row.status;status.setAttribute('aria-live','polite');
+ const meta=node('div',undefined,'meta');meta.append(node('span',w.input+' '+row.input+' / '+w.output+' '+row.output+' '+w.tokens));
+ if(row.stop==='length') meta.append(node('strong',w.cap));
+ const more=node('details');more.open=openPrompts[index];more.append(node('summary',w.prompt),node('pre',record.prompts[pick.form==='prose-schema'?'prose':pick.form]));
+ more.addEventListener('toggle',()=>{if(more.isConnected)openPrompts[index]=more.open;});
+ section.append(settings,status,meta,node('h3',w.reply),node('pre',row.text,'answer'),more);
+ if(pick.form==='prose-schema') {
+  const schema=node('details');schema.append(node('summary',w.schema),node('pre',JSON.stringify(data.response_format,null,2)));section.append(schema);
+ }
+ return section;
+}
+function updateCard(index,focus) {
+ const panel=card(index);
+ el('cards').children[index].replaceWith(panel);
+ panel.querySelectorAll('select')[focus==='model'?0:1].focus();
+}
+function draw() {
+ const w=words[lang];document.documentElement.lang=lang;document.title=w.title+' · Forkgloss';
+ for(const [id,text] of Object.entries({title:w.title,lead:w.lead,'case-label':w.caseLabel,'ref-label':w.ref,protocol:w.protocol,loglink:w.logs,notice:w.notice,lang:lang==='en'?'中文':'English'}))el(id).textContent=text;
+ const cases=Object.keys(data.cases).sort();
+ options(el('case'),cases.map(c=>{const [family,n]=c.split('-');return [c,w.family[family]+' · '+(Number(n)+1)];}),chosen);
+ el('ref').textContent=JSON.stringify(data.cases[chosen].expected,null,2);el('notice').hidden=!chosen.startsWith('cache-');
+ el('cards').replaceChildren(card(0),card(1));
+}
+el('case').addEventListener('change',()=>{chosen=el('case').value;draw();});
+el('lang').addEventListener('click',()=>{lang=lang==='en'?'zh':'en';draw();});draw();
+</script></body></html>

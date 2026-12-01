@@ -1,0 +1,59 @@
+{
+  "response_format_sha256": "0d012cf998422e20e08219283edfa6231edce61acbd0cd2e400da9ca18956492",
+  "models": {
+    "qwen": {
+      "free": {
+        "answered": 18,
+        "valid": 0,
+        "exact": 0,
+        "exact_candidate_ids": 0,
+        "truncated": 0,
+        "prompt_tokens": 4367,
+        "completion_tokens": 1209,
+        "cached_tokens": 0,
+        "transport_errors": 0
+      },
+      "constrained": {
+        "answered": 18,
+        "valid": 18,
+        "exact": 0,
+        "exact_candidate_ids": 8,
+        "truncated": 0,
+        "prompt_tokens": 4367,
+        "completion_tokens": 678,
+        "cached_tokens": 0,
+        "transport_errors": 0
+      },
+      "gained": [],
+      "regressed": [],
+      "raw_sha256": "2aba423e2df0871cb2391fa3cb3991df6f6b4d65fcc9bbd55fd9377c1ad6a2a7"
+    },
+    "smollm2": {
+      "free": {
+        "answered": 18,
+        "valid": 0,
+        "exact": 0,
+        "exact_candidate_ids": 0,
+        "truncated": 4,
+        "prompt_tokens": 4687,
+        "completion_tokens": 954,
+        "cached_tokens": 0,
+        "transport_errors": 0
+      },
+      "constrained": {
+        "answered": 18,
+        "valid": 15,
+        "exact": 0,
+        "exact_candidate_ids": 0,
+        "truncated": 3,
+        "prompt_tokens": 4687,
+        "completion_tokens": 1007,
+        "cached_tokens": 0,
+        "transport_errors": 0
+      },
+      "gained": [],
+      "regressed": [],
+      "raw_sha256": "67ce4bae7586f2b93110a624c464bdcf172437231201160ca17648b4a71f42b7"
+    }
+  }
+}
