@@ -1,0 +1,69 @@
+{
+  "version": "local-draft/0.1",
+  "handoff": {
+    "version": "handoff/0.1",
+    "goal": "Decide whether the numbered output row exists in stagger longest mode, given the shifted column lengths. Rows start at one.",
+    "quote": "either the documentation is misleading or the implementation is incorrect",
+    "inputs": {
+      "row": "pos",
+      "first_length": "nat",
+      "longest_length": "nat"
+    },
+    "files": {
+      "more_itertools/more.py": "1bdc5f323ea18906436a42268b942d5b4d15ac8b3ff17c1211a59fb192fa068e"
+    },
+    "candidates": [
+      {
+        "id": "first_column",
+        "label": "Stop when the first shifted column finishes",
+        "expr": [
+          "le",
+          [
+            "var",
+            "row"
+          ],
+          [
+            "var",
+            "first_length"
+          ]
+        ]
+      },
+      {
+        "id": "all_columns",
+        "label": "Keep going until all shifted columns finish",
+        "expr": [
+          "le",
+          [
+            "var",
+            "row"
+          ],
+          [
+            "var",
+            "longest_length"
+          ]
+        ]
+      }
+    ],
+    "selection": null,
+    "question": "Should longest mode end with the first shifted column, or wait for all columns?"
+  },
+  "assumption": {
+    "id": "first_column",
+    "reason": "Explore the stopping rule described for the first output column. The issue leaves this choice open."
+  },
+  "witness": {
+    "input": {
+      "row": 5,
+      "first_length": 4,
+      "longest_length": 5
+    },
+    "outcomes": {
+      "first_column": false,
+      "all_columns": true
+    }
+  },
+  "patch": {
+    "sha256": "30e1802d59ffff8809fa8274180765cc7a92bde296fa9796c313fec9ea9348f0",
+    "text": "--- a/more_itertools/more.py\n+++ b/more_itertools/more.py\n@@ -1910,8 +1910,14 @@\n     sequence. Specify *fillvalue* to use some other value.\n \n     \"\"\"\n+    if longest and len(offsets):\n+        offsets = tuple(offsets)\n+        clock, *children = tee(iterable, len(offsets) + 1)\n+        first_column = zip_offset(clock, offsets=offsets[:1], fillvalue=fillvalue)\n+        rows = zip_offset(*children, offsets=offsets, longest=True, fillvalue=fillvalue)\n+        return (row for _, row in zip(first_column, rows))\n+\n     children = tee(iterable, len(offsets))\n-\n     return zip_offset(\n         *children, offsets=offsets, longest=longest, fillvalue=fillvalue\n     )\n"
+  }
+}

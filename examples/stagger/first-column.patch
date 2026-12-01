@@ -1,0 +1,18 @@
+--- a/more_itertools/more.py
++++ b/more_itertools/more.py
+@@ -1910,8 +1910,14 @@
+     sequence. Specify *fillvalue* to use some other value.
+ 
+     """
++    if longest and len(offsets):
++        offsets = tuple(offsets)
++        clock, *children = tee(iterable, len(offsets) + 1)
++        first_column = zip_offset(clock, offsets=offsets[:1], fillvalue=fillvalue)
++        rows = zip_offset(*children, offsets=offsets, longest=True, fillvalue=fillvalue)
++        return (row for _, row in zip(first_column, rows))
++
+     children = tee(iterable, len(offsets))
+-
+     return zip_offset(
+         *children, offsets=offsets, longest=longest, fillvalue=fillvalue
+     )

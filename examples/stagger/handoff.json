@@ -1,0 +1,47 @@
+{
+  "version": "handoff/0.1",
+  "goal": "Decide whether the numbered output row exists in stagger longest mode, given the shifted column lengths. Rows start at one.",
+  "quote": "either the documentation is misleading or the implementation is incorrect",
+  "inputs": {
+    "row": "pos",
+    "first_length": "nat",
+    "longest_length": "nat"
+  },
+  "files": {
+    "more_itertools/more.py": "1bdc5f323ea18906436a42268b942d5b4d15ac8b3ff17c1211a59fb192fa068e"
+  },
+  "candidates": [
+    {
+      "id": "first_column",
+      "label": "Stop when the first shifted column finishes",
+      "expr": [
+        "le",
+        [
+          "var",
+          "row"
+        ],
+        [
+          "var",
+          "first_length"
+        ]
+      ]
+    },
+    {
+      "id": "all_columns",
+      "label": "Keep going until all shifted columns finish",
+      "expr": [
+        "le",
+        [
+          "var",
+          "row"
+        ],
+        [
+          "var",
+          "longest_length"
+        ]
+      ]
+    }
+  ],
+  "selection": null,
+  "question": "Should longest mode end with the first shifted column, or wait for all columns?"
+}
