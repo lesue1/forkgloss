@@ -51,3 +51,28 @@ In the balanced pilot each condition answered three different questions. All six
 | JSON plus executable rules and guide | 24,973 | 29,719 |
 
 On these short tasks, adding the executable rules increased prompt size and the pilot hit a ceiling in every condition. Token usage and independent per-ticket latency were unavailable. No external model API was called. A stronger next test is a held-out maintenance task with misleading old evidence, separate writers and receivers, and a receiver that can choose when to execute a rule.
+
+## How much does executable notation cost?
+
+Take one candidate rule from the header case. Its prefix tree is `["le",["add",["sum","sizes"],["var","header"]],["var","cap"]]`. The experimental rendering is `sum(sizes) + header <= cap`. Parsing the rendering reconstructs the same tree, including grouping where it can affect intermediate overflow. The Python experiment lives in [infix.py](infix.py). The released handoff file continues to store the tree.
+
+The [notation comparison](notation.py) reuses the frozen balanced prompts. For each executable prompt, change only the expression representation and its reading guide. Keep the original quotation, natural-language descriptions, decision state, input, output instructions and any observations. Decode the resulting prompt and reconstruct the original UTF-8 string. All 36 executable prompts round-tripped. Each cell below sums 18 complete, independently tokenized strings. Every prompt pays for its own instructions.
+
+| Representation | cl100k_base | o200k_base | cl100k_base with observations | o200k_base with observations |
+| --- | ---: | ---: | ---: | ---: |
+| Precise prose | 3,794 | 3,812 | 5,154 | 5,172 |
+| Descriptive JSON | 3,879 | 3,897 | 5,239 | 5,257 |
+| JSON with prefix rules | 5,697 | 5,763 | 7,057 | 7,123 |
+| JSON with infix rules | 5,217 | 5,253 | 6,577 | 6,613 |
+
+These are text-token counts from [OpenAI tiktoken](https://github.com/openai/tiktoken). The measurements exclude provider message framing and output. The archived receiver answers apply only to the original arms. No receiver answered an infix prompt. One limitation of the frozen tasks is that generated cache inputs vary the TTL while the saved historical quote names ten seconds. The notation comparison preserves both. Training or testing a receiver on a new task requires reviewing the source evidence first.
+
+Verify every prompt-set checksum and byte total offline. To verify token counts too, install the pinned tokenizer in a separate environment. Its first run downloads the public encoding tables. Subsequent runs can reuse the local cache.
+
+```sh
+python bench/notation.py --check
+python -m pip install tiktoken==0.12.0
+python bench/notation.py --tokens --check
+```
+
+The [machine-readable results](notation-results.json) include the corpus seed, case counts and per-condition hashes.
