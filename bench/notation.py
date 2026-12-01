@@ -44,7 +44,7 @@ def tokenizer_pair():
     return {name: tiktoken.get_encoding(name) for name in ('cl100k_base', 'o200k_base')}
 
 
-def measure(encodings=None):
+def corpus():
     _, version, seed, *_ = RUNS[1]
     packets, key = design(seed, version)
     types = {}
@@ -64,6 +64,12 @@ def measure(encodings=None):
                 arms[arm.replace('executable', 'infix')][case] = projected
                 roundtrips += 1
 
+    return arms, roundtrips
+
+
+def measure(encodings=None):
+    arms, roundtrips = corpus()
+    _, version, seed, *_ = RUNS[1]
     return {'schema': version, 'seed': seed, 'exact_prompt_roundtrips': roundtrips,
             'arms': summarize(arms, encodings)}
 

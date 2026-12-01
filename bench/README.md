@@ -65,7 +65,7 @@ The [notation comparison](notation.py) reuses the frozen balanced prompts. For e
 | JSON with prefix rules | 5,697 | 5,763 | 7,057 | 7,123 |
 | JSON with infix rules | 5,217 | 5,253 | 6,577 | 6,613 |
 
-These are text-token counts from [OpenAI tiktoken](https://github.com/openai/tiktoken). The measurements exclude provider message framing and output. The archived receiver answers apply only to the original arms. No receiver answered an infix prompt. One limitation of the frozen tasks is that generated cache inputs vary the TTL while the saved historical quote names ten seconds. The notation comparison preserves both. Training or testing a receiver on a new task requires reviewing the source evidence first.
+These are text-token counts from [OpenAI tiktoken](https://github.com/openai/tiktoken). The measurements exclude provider message framing and output. The two initial pilot answer files cover the original arms. The later local study below also evaluates infix. One limitation of the frozen tasks is that generated cache inputs vary the TTL while the saved historical quote names ten seconds. The notation comparison preserves both. Training or testing a receiver on a new task requires reviewing the source evidence first.
 
 Verify every prompt-set checksum and byte total offline. To verify token counts too, install the pinned tokenizer in a separate environment. Its first run downloads the public encoding tables. Subsequent runs can reuse the local cache.
 
@@ -87,7 +87,7 @@ Serialize the same descriptive handoff, prior observations and continuation inpu
 | TOON | 17,653 | 3,920 | 21,481 | 5,136 |
 | TOON plus per-ticket guide | 22,225 | 4,892 | 26,053 | 6,108 |
 
-TOON without a guide used fewer bytes in both settings. Its token count on this vocabulary increased by 23 without observations and decreased by 121 with observations. These cases contain short nested objects and only two prior observations. Neither condition measures TOON on large tables or a receiver's task accuracy. The [complete results](toon-results.json) also include cl100k_base.
+TOON without a guide used fewer bytes in both settings. Its token count on this vocabulary increased by 23 without observations and decreased by 121 with observations. These cases contain short nested objects and only two prior observations. This size comparison covers short handoffs. The later local study below records receiver answers on the same descriptive TOON prompts. The [complete results](toon-results.json) also include cl100k_base.
 
 ```sh
 python bench/toon.py --check
@@ -97,3 +97,36 @@ python bench/toon.py --sdk .toon-sdk --tokens --check
 ```
 
 The first command rebuilds the complete prompts from the [archived upstream encodings](toon-segments.json) and checks their hashes without downloading a dependency. The last command reruns the upstream encoder and decoder on every unique value and verifies both tokenizers.
+
+## Two independent local receivers
+
+We gave each local model all 18 prepared cases in each of six formats. These were 216 fresh conversations, all without prior observations. Qwen2.5-0.5B-Instruct Q4_K_M and SmolLM2-360M-Instruct Q8_0 ran on CPU with llama.cpp build 12898. Each received only its prompt. The [registered protocol](local-protocol.md) defines decoding and scoring; the [interactive archive](https://lesue1.github.io/forkgloss/receiver-lab.html) shows each complete prompt, raw response and reference answer.
+
+| Receiver | Strict matches | Responses outside the required schema | Hit output cap | Input / output model tokens |
+| --- | ---: | ---: | ---: | ---: |
+| Qwen | 0 / 108 | 108 | 2 | 30,819 / 7,839 |
+| SmolLM2 | 0 / 108 | 108 | 11 | 32,979 / 4,268 |
+
+Removing a single enclosing Markdown fence recovered zero exact matches in either model. The raw Qwen response to `cache-0` in prose, for instance, used a list of entries for `outcomes`; the contract requires a mapping from candidate IDs to booleans. A response outside the schema gives the consumer no usable typed judgment. Some replies contained relevant words or calculations. This floor prevents ranking the six input forms by reasoning ability. [Qwen responses](qwen-responses.jsonl) · [SmolLM2 responses](smollm2-responses.jsonl) · [Results by family and paired case](local-results.json).
+
+### Same prose, constrained decoding
+
+A [follow-up registered before its first request](response-shape-protocol.md) compares the same 18 prose prompts, holding the task and input text fixed and supplying the same generic response schema to each decoder. The schema exposes the allowed shape and status vocabulary. It never supplies a candidate ID, truth value, or correct status for a specific case.
+
+| Receiver | Valid, free | Valid, constrained | Exact candidate IDs, constrained | Fully correct, constrained | Hit cap, constrained |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Qwen | 0/18 | 18/18 | 8/18 | 0/18 | 0 |
+| SmolLM2 | 0/18 | 15/18 | 0/18 | 0/18 | 3 |
+
+The three truncated SmolLM2 replies remained invalid. On the first cache case, Qwen produced both false and true predictions and still reported `agree`. An executable receiver can check that inconsistency. A recorded schema-valid response alone therefore cannot stand in for an exact semantic match. This experiment did not give the models access to the interpreter. [Paired scores](shape-results.json) · [Qwen raw answers](qwen-schema.jsonl) · [SmolLM2 raw answers](smollm2-schema.jsonl).
+
+### Reproduce locally
+
+```sh
+python bench/local_score.py
+python bench/shape_score.py
+python bench/local_receiver.py --receiver qwen --server /path/to/llama-server --model /path/to/qwen.gguf --output trial.jsonl
+python bench/local_score.py --receiver qwen trial.jsonl
+```
+
+Use [llama.cpp build 12898](https://github.com/ggml-org/llama.cpp/releases/tag/b12898) and the official [Qwen GGUF](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/tree/9217f5db79a29953eb74d5343926648285ec7e67) or [SmolLM2 GGUF](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct-GGUF/tree/593b5a2e04c8f3e4ee880263f93e0bd2901ad47f). The runner checks the model checksum, starts a loopback-only subprocess and writes one receipt per response. Add `--constrain-prose` to reproduce the registered decoding follow-up. Use `--resume-from partial.jsonl` with a new output path to resume an interrupted trial. Offline rescoring needs no model or third-party dependency. Generated answers and timing can vary by runtime build and hardware; the committed raw logs are the source for reported numbers.

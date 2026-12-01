@@ -1,0 +1,450 @@
+{
+  "qwen": {
+    "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+    "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "runtime_build": 12898,
+    "schema": "receiver-trial/2",
+    "seed": 17051503641157584526,
+    "raw_log_sha256": "f49fce87d3152a01691f0292a932467ab7e0645f201da83226efb2e0cae74f2f",
+    "forms": {
+      "prose": {
+        "assigned": 18,
+        "answered": 18,
+        "missing": 0,
+        "strict_correct": 0,
+        "invalid": 18,
+        "valid_wrong": 0,
+        "wrong_agreement_on_ask": 0,
+        "truncated": 0,
+        "transport_errors": 0,
+        "correct_with_fence_unwrapped": 0,
+        "prompt_tokens": 4367,
+        "completion_tokens": 1209,
+        "cached_tokens": 0,
+        "latency_ms": 56795
+      },
+      "json": {
+        "assigned": 18,
+        "answered": 18,
+        "missing": 0,
+        "strict_correct": 0,
+        "invalid": 18,
+        "valid_wrong": 0,
+        "wrong_agreement_on_ask": 0,
+        "truncated": 0,
+        "transport_errors": 0,
+        "correct_with_fence_unwrapped": 0,
+        "prompt_tokens": 4452,
+        "completion_tokens": 1089,
+        "cached_tokens": 0,
+        "latency_ms": 50632
+      },
+      "executable": {
+        "assigned": 18,
+        "answered": 18,
+        "missing": 0,
+        "strict_correct": 0,
+        "invalid": 18,
+        "valid_wrong": 0,
+        "wrong_agreement_on_ask": 0,
+        "truncated": 0,
+        "transport_errors": 0,
+        "correct_with_fence_unwrapped": 0,
+        "prompt_tokens": 6270,
+        "completion_tokens": 1424,
+        "cached_tokens": 0,
+        "latency_ms": 70999
+      },
+      "infix": {
+        "assigned": 18,
+        "answered": 18,
+        "missing": 0,
+        "strict_correct": 0,
+        "invalid": 18,
+        "valid_wrong": 0,
+        "wrong_agreement_on_ask": 0,
+        "truncated": 0,
+        "transport_errors": 0,
+        "correct_with_fence_unwrapped": 0,
+        "prompt_tokens": 5790,
+        "completion_tokens": 1419,
+        "cached_tokens": 0,
+        "latency_ms": 70060
+      },
+      "toon": {
+        "assigned": 18,
+        "answered": 18,
+        "missing": 0,
+        "strict_correct": 0,
+        "invalid": 18,
+        "valid_wrong": 0,
+        "wrong_agreement_on_ask": 0,
+        "truncated": 1,
+        "transport_errors": 0,
+        "correct_with_fence_unwrapped": 0,
+        "prompt_tokens": 4475,
+        "completion_tokens": 1341,
+        "cached_tokens": 0,
+        "latency_ms": 56366
+      },
+      "toon-guided": {
+        "assigned": 18,
+        "answered": 18,
+        "missing": 0,
+        "strict_correct": 0,
+        "invalid": 18,
+        "valid_wrong": 0,
+        "wrong_agreement_on_ask": 0,
+        "truncated": 1,
+        "transport_errors": 0,
+        "correct_with_fence_unwrapped": 0,
+        "prompt_tokens": 5465,
+        "completion_tokens": 1357,
+        "cached_tokens": 0,
+        "latency_ms": 65744
+      }
+    },
+    "families": {
+      "batch": {
+        "executable": {
+          "answered": 6,
+          "strict_correct": 0
+        },
+        "toon-guided": {
+          "answered": 6,
+          "strict_correct": 0
+        },
+        "infix": {
+          "answered": 6,
+          "strict_correct": 0
+        },
+        "toon": {
+          "answered": 6,
+          "strict_correct": 0
+        },
+        "json": {
+          "answered": 6,
+          "strict_correct": 0
+        },
+        "prose": {
+          "answered": 6,
+          "strict_correct": 0
+        }
+      },
+      "cache": {
+        "prose": {
+          "answered": 6,
+          "strict_correct": 0
+        },
+        "executable": {
+          "answered": 6,
+          "strict_correct": 0
+        },
+        "toon-guided": {
+          "answered": 6,
+          "strict_correct": 0
+        },
+        "json": {
+          "answered": 6,
+          "strict_correct": 0
+        },
+        "toon": {
+          "answered": 6,
+          "strict_correct": 0
+        },
+        "infix": {
+          "answered": 6,
+          "strict_correct": 0
+        }
+      },
+      "stagger": {
+        "json": {
+          "answered": 6,
+          "strict_correct": 0
+        },
+        "toon-guided": {
+          "answered": 6,
+          "strict_correct": 0
+        },
+        "infix": {
+          "answered": 6,
+          "strict_correct": 0
+        },
+        "executable": {
+          "answered": 6,
+          "strict_correct": 0
+        },
+        "prose": {
+          "answered": 6,
+          "strict_correct": 0
+        },
+        "toon": {
+          "answered": 6,
+          "strict_correct": 0
+        }
+      }
+    },
+    "paired_with_prose": {
+      "prose": {
+        "matched_cases": 18,
+        "both_correct": 0,
+        "only_prose_correct": 0,
+        "only_form_correct": 0
+      },
+      "json": {
+        "matched_cases": 18,
+        "both_correct": 0,
+        "only_prose_correct": 0,
+        "only_form_correct": 0
+      },
+      "executable": {
+        "matched_cases": 18,
+        "both_correct": 0,
+        "only_prose_correct": 0,
+        "only_form_correct": 0
+      },
+      "infix": {
+        "matched_cases": 18,
+        "both_correct": 0,
+        "only_prose_correct": 0,
+        "only_form_correct": 0
+      },
+      "toon": {
+        "matched_cases": 18,
+        "both_correct": 0,
+        "only_prose_correct": 0,
+        "only_form_correct": 0
+      },
+      "toon-guided": {
+        "matched_cases": 18,
+        "both_correct": 0,
+        "only_prose_correct": 0,
+        "only_form_correct": 0
+      }
+    }
+  },
+  "smollm2": {
+    "model": "SmolLM2-360M-Instruct Q8_0",
+    "model_sha256": "48ab3034d0dd401fbc721eb1df3217902fee7dab9078992d66431f09b7750201",
+    "runtime_build": 12898,
+    "schema": "receiver-trial/2",
+    "seed": 17051503641157584526,
+    "raw_log_sha256": "4396869b69239172970fe2c15845c80aacfc7f9e340ef2ed0de02bf6a92eae7d",
+    "forms": {
+      "prose": {
+        "assigned": 18,
+        "answered": 18,
+        "missing": 0,
+        "strict_correct": 0,
+        "invalid": 18,
+        "valid_wrong": 0,
+        "wrong_agreement_on_ask": 0,
+        "truncated": 4,
+        "transport_errors": 0,
+        "correct_with_fence_unwrapped": 0,
+        "prompt_tokens": 4687,
+        "completion_tokens": 954,
+        "cached_tokens": 0,
+        "latency_ms": 50243
+      },
+      "json": {
+        "assigned": 18,
+        "answered": 18,
+        "missing": 0,
+        "strict_correct": 0,
+        "invalid": 18,
+        "valid_wrong": 0,
+        "wrong_agreement_on_ask": 0,
+        "truncated": 0,
+        "transport_errors": 0,
+        "correct_with_fence_unwrapped": 0,
+        "prompt_tokens": 4766,
+        "completion_tokens": 405,
+        "cached_tokens": 0,
+        "latency_ms": 34267
+      },
+      "executable": {
+        "assigned": 18,
+        "answered": 18,
+        "missing": 0,
+        "strict_correct": 0,
+        "invalid": 18,
+        "valid_wrong": 0,
+        "wrong_agreement_on_ask": 0,
+        "truncated": 3,
+        "transport_errors": 0,
+        "correct_with_fence_unwrapped": 0,
+        "prompt_tokens": 6770,
+        "completion_tokens": 827,
+        "cached_tokens": 0,
+        "latency_ms": 54121
+      },
+      "infix": {
+        "assigned": 18,
+        "answered": 18,
+        "missing": 0,
+        "strict_correct": 0,
+        "invalid": 18,
+        "valid_wrong": 0,
+        "wrong_agreement_on_ask": 0,
+        "truncated": 0,
+        "transport_errors": 0,
+        "correct_with_fence_unwrapped": 0,
+        "prompt_tokens": 6254,
+        "completion_tokens": 340,
+        "cached_tokens": 0,
+        "latency_ms": 37350
+      },
+      "toon": {
+        "assigned": 18,
+        "answered": 18,
+        "missing": 0,
+        "strict_correct": 0,
+        "invalid": 18,
+        "valid_wrong": 0,
+        "wrong_agreement_on_ask": 0,
+        "truncated": 0,
+        "transport_errors": 0,
+        "correct_with_fence_unwrapped": 0,
+        "prompt_tokens": 4729,
+        "completion_tokens": 431,
+        "cached_tokens": 0,
+        "latency_ms": 33599
+      },
+      "toon-guided": {
+        "assigned": 18,
+        "answered": 18,
+        "missing": 0,
+        "strict_correct": 0,
+        "invalid": 18,
+        "valid_wrong": 0,
+        "wrong_agreement_on_ask": 0,
+        "truncated": 4,
+        "transport_errors": 0,
+        "correct_with_fence_unwrapped": 0,
+        "prompt_tokens": 5773,
+        "completion_tokens": 1311,
+        "cached_tokens": 0,
+        "latency_ms": 68023
+      }
+    },
+    "families": {
+      "batch": {
+        "executable": {
+          "answered": 6,
+          "strict_correct": 0
+        },
+        "toon-guided": {
+          "answered": 6,
+          "strict_correct": 0
+        },
+        "infix": {
+          "answered": 6,
+          "strict_correct": 0
+        },
+        "toon": {
+          "answered": 6,
+          "strict_correct": 0
+        },
+        "json": {
+          "answered": 6,
+          "strict_correct": 0
+        },
+        "prose": {
+          "answered": 6,
+          "strict_correct": 0
+        }
+      },
+      "cache": {
+        "prose": {
+          "answered": 6,
+          "strict_correct": 0
+        },
+        "executable": {
+          "answered": 6,
+          "strict_correct": 0
+        },
+        "toon-guided": {
+          "answered": 6,
+          "strict_correct": 0
+        },
+        "json": {
+          "answered": 6,
+          "strict_correct": 0
+        },
+        "toon": {
+          "answered": 6,
+          "strict_correct": 0
+        },
+        "infix": {
+          "answered": 6,
+          "strict_correct": 0
+        }
+      },
+      "stagger": {
+        "json": {
+          "answered": 6,
+          "strict_correct": 0
+        },
+        "toon-guided": {
+          "answered": 6,
+          "strict_correct": 0
+        },
+        "infix": {
+          "answered": 6,
+          "strict_correct": 0
+        },
+        "executable": {
+          "answered": 6,
+          "strict_correct": 0
+        },
+        "prose": {
+          "answered": 6,
+          "strict_correct": 0
+        },
+        "toon": {
+          "answered": 6,
+          "strict_correct": 0
+        }
+      }
+    },
+    "paired_with_prose": {
+      "prose": {
+        "matched_cases": 18,
+        "both_correct": 0,
+        "only_prose_correct": 0,
+        "only_form_correct": 0
+      },
+      "json": {
+        "matched_cases": 18,
+        "both_correct": 0,
+        "only_prose_correct": 0,
+        "only_form_correct": 0
+      },
+      "executable": {
+        "matched_cases": 18,
+        "both_correct": 0,
+        "only_prose_correct": 0,
+        "only_form_correct": 0
+      },
+      "infix": {
+        "matched_cases": 18,
+        "both_correct": 0,
+        "only_prose_correct": 0,
+        "only_form_correct": 0
+      },
+      "toon": {
+        "matched_cases": 18,
+        "both_correct": 0,
+        "only_prose_correct": 0,
+        "only_form_correct": 0
+      },
+      "toon-guided": {
+        "matched_cases": 18,
+        "both_correct": 0,
+        "only_prose_correct": 0,
+        "only_form_correct": 0
+      }
+    }
+  }
+}
