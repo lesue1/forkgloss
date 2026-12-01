@@ -9,3 +9,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: python3 verify.py
+  mcp-stdio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 -m venv "$RUNNER_TEMP/forkgloss-mcp"
+      - run: '"$RUNNER_TEMP/forkgloss-mcp/bin/python" -m pip install mcp==2.3.0'
+      - run: '"$RUNNER_TEMP/forkgloss-mcp/bin/python" tests/mcp_stdio.py'
