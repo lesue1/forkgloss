@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>这趟车在预算内吗？ · 离线交接实验</title>
+<style>
+:root{color-scheme:light;--ink:#17352d;--muted:#53665f;--line:#ccd5ca;--bg:#f4f6ee;--green:#225c48;--ochre:#825415}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans","Microsoft YaHei",system-ui,sans-serif}main{max-width:800px;margin:0 auto;padding:clamp(18px,5vw,52px)}header{border-bottom:1px solid var(--line);padding-bottom:16px}h1{font-size:clamp(30px,6vw,50px);letter-spacing:-.05em;line-height:1.15;margin:4px 0 10px}p{margin:4px 0;color:var(--muted)}blockquote{margin:17px 0 0;padding:9px 13px;background:#e7eee3;border-left:3px solid var(--green)}.fields,.rules{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fields{margin:18px 0}label{font-size:14px;font-weight:650;display:block}input,select,button{font:inherit;color:var(--ink)}input,select{width:100%;margin-top:5px;padding:9px 10px;border-radius:7px;border:1px solid #98a99e;background:#fff}select{max-width:360px}input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #178366;outline-offset:2px}.rule{background:white;border:1px solid var(--line);border-radius:9px;padding:12px}.rule strong{display:block;margin-top:4px;font-size:21px}.verdict{margin:14px 0 19px;padding:14px 17px;border-left:4px solid var(--green);background:#e3efe7}.verdict.ask{border-color:#ab751f;background:#fff0cc}.verdict h2{font-size:19px;margin:0 0 2px}.verdict p{color:var(--ink)}button{border:1px solid #769782;background:transparent;border-radius:6px;padding:8px 12px;margin:12px 0;cursor:pointer}footer{margin-top:16px;color:var(--muted);font-size:13px}noscript{display:block;padding:12px} @media(max-width:420px){.fields,.rules{gap:8px}.rule{padding:9px}.rule strong{font-size:18px}}
+</style></head><body><main><header><h1>这趟车在预算内吗？</h1><p>旧助手已下线，接手者拿到下面这句原话。改一下乘客数，看看它什么时候需要问你。</p><blockquote>“预算最多 600 元。先看一个人出行。”</blockquote></header>
+<div class="fields"><label>同行人数<input id="people" type="number" inputmode="numeric" min="1" max="10000" step="1" value="2"></label><label>每人票价（元）<input id="fare" type="number" inputmode="numeric" min="0" max="100000" step="1" value="400"></label></div>
+<div class="rules"><div class="rule">按整单计预算<strong id="order">超过预算</strong></div><div class="rule">按每人计预算<strong id="person">预算内</strong></div></div>
+<div class="verdict ask" id="verdict" aria-live="polite"><h2 id="heading">需要澄清</h2><p id="detail">600 元是整单的上限，还是每位乘客的上限？</p></div>
+<label for="choice">给接手者的澄清</label><select id="choice"><option value="">尚未说明</option><option value="per_order">整单最多 600 元</option><option value="per_person">每位乘客最多 600 元</option></select><br><button id="save" type="button">导出当前交接文件</button><noscript>浏览器启用 JavaScript 后可修改输入。本例中两位乘客各 400 元，两种解释的答案不同。</noscript>
+<footer>本页在设备上计算。两种候选规则由作者写入。当前输入得到相同答案，仍保留两种解释。</footer></main>
+<script>
+__ENGINE__
+const original = __PACK__;
+const byId = id => document.getElementById(id);
+let current = original;
+function render() {
+  const choice=byId('choice').value;
+  current=choice?select(original,choice,byId('choice').selectedOptions[0].text):original;
+  const travelers=byId('people').valueAsNumber, fare=byId('fare').valueAsNumber;
+  const banner=byId('verdict');
+  if (!byId('people').validity.valid || !byId('fare').validity.valid || !Number.isInteger(travelers) || !Number.isInteger(fare)) {
+    byId('order').textContent=byId('person').textContent='—';byId('heading').textContent='输入待补全';
+    byId('detail').textContent='请输入 1 到 10000 的整数人数，以及 0 到 100000 的整数票价。';banner.className='verdict ask';return;
+  }
+  const inputs={budget:600,fare,travelers};
+  const both=evaluate(original,inputs).outcomes, result=evaluate(current,inputs);
+  const word=v=>v?'预算内':'超过预算';
+  byId('order').textContent=word(both.per_order);byId('person').textContent=word(both.per_person);
+  banner.className=result.status==='ask'?'verdict ask':'verdict';
+  byId('heading').textContent=({ask:'需要澄清',agree:'两种解释对当前输入达成一致',selected:'已采用你选择的规则'})[result.status];
+  byId('detail').textContent=result.question || ('本次判断：'+word(result.value)+'。');
+}
+['people','fare'].forEach(id=>byId(id).addEventListener('input',render));
+byId('choice').addEventListener('change',render);
+byId('save').addEventListener('click',()=>{
+  const url=URL.createObjectURL(new Blob([JSON.stringify(current,null,2)+'\n'],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download='budget.handoff.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+});render();
+</script></body></html>

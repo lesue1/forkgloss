@@ -1,0 +1,37 @@
+# 离线交接怎么用
+
+直接打开 offline-handoff.html。默认是两个人、每人 400 元。用户当初只说了“预算最多 600 元”，这张票按整单预算买不起，按每人预算可以买。把人数改成 1，两种理解给出同一答案。再改回 2，歧义会重新出现。你可以选择其中一种解释，并把带有这次澄清的交接文件下载到设备上。
+
+代码示例沿用上一轮的分包项目，另写了一段刻意保留歧义的需求。发送方将摘录、两种计费规则和依赖的源码指纹写入一个 JSON 文件。接手者只需这个文件和同一份仓库。原会话已经关闭，也不影响评估。
+
+| 接手者看到的状态 | 含义 |
+| --- | --- |
+| agree | 在当前输入上，文件列出的所有解释给出同一个结果；其他输入仍可能分歧。 |
+| ask | 同一个输入会得到不同结果。返回待问问题和每种解释的结果。 |
+| selected | 用户选过具体解释。结果采用该规则，原来的候选仍可审计。 |
+| need_input | 本次判断缺少输入参数。 |
+| review_evidence | 仓库中的依赖文件发生变化或找不到，需要重新核对。 |
+
+复现命令见 README。751 个确定性输入验证了 Python 与 JavaScript 对这套规范的实现。测试集里的候选解释是人工写的。若发送方一开始就漏掉正确解释，接手者仍可能自信地得到错误结论；这需要用自然语言原始会话另做端到端验证。
+
+
+## 用户暂时不在线时
+
+打开 draft-review.html，可以切换两条模拟回复，看暂定假设怎样进入代码复核或转入返工。原始草稿保留在 examples/stagger/local-draft.json。命令 python tests/patch_replay.py 会在临时副本中试跑草稿，直接验证第 5 行是否出现。这一模拟不会代表维护者作出选择。详细命令见 drafts.md。
+
+
+## 零 API 使用方式
+
+examples/stagger/handoff-note.md 是一份已经导出的交接便签，保留了草稿补丁、暂定假设、判别用例和待答问题，可以交给有相应代码仓库的现有聊天或编程助手。导出和核对都在本地完成。需要从一份 Markdown 恢复原 JSON 时，导出时加 --portable。不需要申请 Claude 或提供 OpenAI Key。外部模型双向实测目前搁置，新的公开数据复算报告在 evidence/opencheckpoint/report.md。
+
+## 从源码快速开始
+
+需要 Python 3.11 或更高版本。克隆后可以直接运行。
+
+```sh
+git clone https://github.com/lesue1/forkgloss.git
+cd forkgloss
+python handoff.py witness examples/headers.handoff.json examples/scenarios.json --repo examples/repo
+```
+
+输出中的 `ask` 表示两条 4 字节记录让两种解释第一次产生了不同结果。要核对 Python 和 JavaScript、草稿补丁及公开数据，安装 Node 18+ 和 Git 后运行 `python verify.py`。
