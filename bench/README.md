@@ -130,3 +130,5 @@ python bench/local_score.py --receiver qwen trial.jsonl
 ```
 
 Use [llama.cpp build 12898](https://github.com/ggml-org/llama.cpp/releases/tag/b12898) and the official [Qwen GGUF](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/tree/9217f5db79a29953eb74d5343926648285ec7e67) or [SmolLM2 GGUF](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct-GGUF/tree/593b5a2e04c8f3e4ee880263f93e0bd2901ad47f). The runner checks the model checksum, starts a loopback-only subprocess and writes one receipt per response. Add `--constrain-prose` to reproduce the registered decoding follow-up. Use `--resume-from partial.jsonl` with a new output path to resume an interrupted trial. Offline rescoring needs no model or third-party dependency. Generated answers and timing can vary by runtime build and hardware; the committed raw logs are the source for reported numbers.
+
+A [separate native tool-choice replay](tool-study.md) records whether each local receiver called the MCP interpreter on a new preview-width task.

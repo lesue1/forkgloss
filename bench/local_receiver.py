@@ -94,17 +94,22 @@ RESPONSE_FORMAT = {
             'required': ['status', 'outcomes'], 'additionalProperties': False}}}
 
 
-def complete(base, prompt, constrained=False):
-    body = {'model': 'forkgloss-local', 'messages': [{'role': 'user', 'content': prompt}],
-            'temperature': 0, 'max_tokens': 192, 'seed': 1, 'cache_prompt': False}
-    if constrained:
-        body['response_format'] = RESPONSE_FORMAT
+def post_chat(base, body):
     request = Request(base + '/v1/chat/completions', data=compact(body).encode(),
                       headers={'Content-Type': 'application/json'})
     start = time.monotonic_ns()
     with OPENER.open(request, timeout=180) as response:
         reply = json.load(response)
     latency = (time.monotonic_ns() - start) // 1_000_000
+    return reply, latency
+
+
+def complete(base, prompt, constrained=False):
+    body = {'model': 'forkgloss-local', 'messages': [{'role': 'user', 'content': prompt}],
+            'temperature': 0, 'max_tokens': 192, 'seed': 1, 'cache_prompt': False}
+    if constrained:
+        body['response_format'] = RESPONSE_FORMAT
+    reply, latency = post_chat(base, body)
     choice = reply['choices'][0]
     usage = reply['usage']
     return {'text': choice['message']['content'], 'finish_reason': choice['finish_reason'],

@@ -65,3 +65,7 @@ Qwen2.5-0.5B 和 SmolLM2-360M 各自对 18 道题的六种写法作答。216 次
 [交互查看 252 份回答](https://lesue1.github.io/forkgloss/receiver-lab.html) · [方案与数据](../bench/README.md#two-independent-local-receivers)
 
 缓存示例使用 `handoff/0.2` 的严格小于运算 `lt`。年龄和期限都取 2,147,483,647 时，严格规则返回假，含等号规则返回真。原先用加一模拟小于的版本仍可用 `python study/witness_coverage.py --legacy` 复核。
+
+## 模型会自己调用解释器吗？
+
+新的预览补齐案例使用真实的 more-itertools 代码。Qwen 在 6 题里发起了 6 次工具调用，有 3 次参数和判断都正确。另有一次把宽度 1 写成 5，结论碰巧相同，实测按失败计。SmolLM2 在这套本地配置中没有发起调用。宿主直接传入原参数，6 次结果都与真实迭代器一致。[完整实验和原始调用](../bench/tool-study.md)

@@ -109,6 +109,8 @@ The [official TOON codec comparison](bench/README.md#matched-toon-baseline) uses
 
 Two small local models each answered the same 18 cases in six formats. All 216 raw responses fell outside the required output schema. The [receiver lab](https://lesue1.github.io/forkgloss/receiver-lab.html) lets you compare the replies, prompts and expected answers and inspect the effect of constraining the decoder. [Study protocol, logs and offline scorer](bench/README.md#two-independent-local-receivers)
 
+In a [separate tool-choice replay](bench/tool-study.md), Qwen generated six MCP evaluations and delivered three correct judgments on the exact requested inputs. One more call returned the expected judgment for the wrong width. SmolLM2 generated no calls. Direct host evaluation matched both actual more-itertools implementations on all six inputs.
+
 ## Contributing and license
 
 A good first contribution is a small pair of plausible requirements that agree on the old input and disagree on a new one. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [roadmap](ROADMAP.md).
