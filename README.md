@@ -33,6 +33,32 @@ To try the browser demo, open [offline-handoff.html](offline-handoff.html) from 
 
 To give a coding assistant the same interpreter, configure the [local MCP server](docs/mcp.md). The host binds one handoff and checkout. The assistant can read the saved decision, evaluate new inputs and request distinguishing examples.
 
+## Use Forkgloss in another project
+
+Install the Python SDK in your application's virtual environment from a local checkout. It has no runtime dependencies.
+
+```sh
+python -m pip install /path/to/forkgloss
+```
+
+```python
+from forkgloss import evaluate
+
+result = evaluate(handoff, {"sizes": [4, 4], "header": 2, "cap": 10}, repo_path)
+```
+
+Here `handoff` is the parsed [header example](examples/headers.handoff.json) and `repo_path` points to its [evidence checkout](examples/repo). The result is `ask` with one true and one false prediction. Use `forkgloss run HANDOFF.json INPUT.json --repo REPO` from a shell.
+
+For Node 18+, run `npm pack` in the Forkgloss checkout. In your own JavaScript project, run `npm install /path/to/forkgloss-0.2.0.tgz`. Both SDKs install from source without a package registry release.
+
+```js
+import { evaluateRepository } from 'forkgloss/repository';
+
+const result = evaluateRepository(handoff, {sizes: [4, 4], header: 2, cap: 10}, repoPath);
+```
+
+The `forkgloss` JavaScript export also runs in a browser or bundler. It accepts observed file digests from the caller. The `forkgloss/repository` export reads the files in Node. The [package smoke test](tests/sdk_install.py) builds and installs both archives into a fresh consumer and exercises both programmatic and CLI entry points before and after an evidence file changes.
+
 ## Which examples should travel with a handoff?
 
 A ten-second cache can expire at the boundary, just after it, or ten seconds after the last read. One yes/no test can separate at most two groups. Forkgloss can inspect a supplied sample, choose examples that expose its distinct behaviors and list candidates that still look identical.
@@ -87,7 +113,7 @@ flowchart TD
     H -->|No| J[Ask with counterexample]
 ```
 
-The [spec](docs/spec.md) defines the operations and outcomes. [Python](handoff.py) and [JavaScript](handoff.mjs) implement the same semantics. [中文指南](docs/zh.md) includes a quick start.
+The [spec](docs/spec.md) defines the operations and outcomes. [Python](forkgloss.py) and [JavaScript](handoff.mjs) implement the same semantics. [中文指南](docs/zh.md) includes a quick start.
 
 ## Evidence
 

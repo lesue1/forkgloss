@@ -1,0 +1,15 @@
+{
+  "name": "forkgloss",
+  "version": "0.2.0",
+  "description": "Evaluate competing interpretations of an unresolved requirement",
+  "type": "module",
+  "license": "MIT",
+  "repository": "github:lesue1/forkgloss",
+  "engines": {"node": ">=18"},
+  "exports": {
+    ".": "./handoff.mjs",
+    "./repository": "./repo.mjs"
+  },
+  "bin": {"forkgloss-js": "./cli.mjs"},
+  "files": ["handoff.mjs", "repo.mjs", "cli.mjs"]
+}
