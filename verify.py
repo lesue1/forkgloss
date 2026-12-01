@@ -23,18 +23,22 @@ def main():
         ('tests/patch_replay.py', 'study/patch-results.json'),
         ('study/witness_coverage.py', 'study/witness-results.json'),
         ('bench/reproduce.py', 'bench/results.json'),
+        ('bench/local_score.py', 'bench/local-results.json'),
+        ('bench/shape_score.py', 'bench/shape-results.json'),
         ('evidence/opencheckpoint/recompute.py', 'evidence/opencheckpoint/derived.json'),
     ]:
         check_outputs(script, expected_path)
     for script in ['tests/workflow.py', 'tests/draft_workflow.py', 'tests/notes_roundtrip.py',
-                   'tests/distinctions.py', 'tests/receiver_bench.py', 'tests/notation.py']:
+                   'tests/distinctions.py', 'tests/receiver_bench.py', 'tests/notation.py', 'tests/local_study.py']:
         subprocess.run([*PYTHON, script], cwd=ROOT, check=True)
     for script in ['bench/notation.py', 'bench/toon.py']:
         subprocess.run([*PYTHON, script, '--check'], cwd=ROOT, check=True)
-    for script in ['tests/demo-smoke.mjs', 'tests/draft-demo-smoke.mjs', 'tests/witness-demo-smoke.mjs']:
+    for script in ['tests/demo-smoke.mjs', 'tests/draft-demo-smoke.mjs', 'tests/witness-demo-smoke.mjs',
+                   'tests/receiver-demo-smoke.mjs']:
         subprocess.run(['node', script], cwd=ROOT, check=True)
     for builder, pages in [('docs/build_demo.py', ['offline-handoff.html', 'witness-lab.html']),
-                           ('docs/build_draft_demo.py', ['draft-review.html'])]:
+                           ('docs/build_draft_demo.py', ['draft-review.html']),
+                           ('docs/build_receiver_lab.py', ['receiver-lab.html'])]:
         expected = {name: (ROOT / name).read_bytes() for name in pages}
         subprocess.run([*PYTHON, builder], cwd=ROOT, check=True)
         for name in pages:

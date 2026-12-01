@@ -11,7 +11,7 @@ Suppose a user says to include a two-byte header in a ten-byte limit. One four-b
 | One 4-byte record | 6 bytes, fits | 6 bytes, fits | `agree` for this input |
 | Two 4-byte records | 10 bytes, fits | 12 bytes, too large | `ask`, with the question and both results |
 
-[Try the witness lab](https://lesue1.github.io/forkgloss/witness-lab.html) · [Budget handoff](https://lesue1.github.io/forkgloss/offline-handoff.html) · [Code patch replay](https://lesue1.github.io/forkgloss/draft-review.html) · [中文指南](docs/zh.md)
+[Compare actual model replies](https://lesue1.github.io/forkgloss/receiver-lab.html) · [Try the witness lab](https://lesue1.github.io/forkgloss/witness-lab.html) · [Budget handoff](https://lesue1.github.io/forkgloss/offline-handoff.html) · [Code patch replay](https://lesue1.github.io/forkgloss/draft-review.html) · [中文指南](docs/zh.md)
 
 ## Run it in a minute
 
@@ -101,9 +101,11 @@ python verify.py
 
 The [offline receiver trial](bench/README.md) lets an organizer compare six conditions with separate receiver packets and scoring keys. The balanced pilot reached 18/18 across all formats. The executable format used more prompt bytes on these short tasks. Both pilot answer logs can be rescored with `python bench/reproduce.py`.
 
-A [notation experiment](bench/README.md#how-much-does-executable-notation-cost) rewrites the same rules as ordinary arithmetic. Across 18 matched prompts without observations, the prefix form used 5,763 text tokens with o200k_base, infix used 5,253, and precise prose used 3,812. All 36 conversions, including prompts with observations, reconstructed the original prompts exactly. Receiver accuracy with the new notation and cross-provider performance remain open. The test suite runs locally.
+A [notation experiment](bench/README.md#how-much-does-executable-notation-cost) rewrites the same rules as ordinary arithmetic. Across 18 matched prompts without observations, the prefix form used 5,763 text tokens with o200k_base, infix used 5,253, and precise prose used 3,812. All 36 conversions, including prompts with observations, reconstructed the original prompts exactly. The later local receiver trial below includes all three forms. The test suite runs locally.
 
 The [official TOON codec comparison](bench/README.md#matched-toon-baseline) uses the same descriptive handoffs as compact JSON. With o200k_base, TOON used 23 more tokens across 18 prompts without observations and 121 fewer with observations. The report includes the extra cost of introducing the format in every prompt.
+
+Two small local models each answered the same 18 cases in six formats. All 216 raw responses fell outside the required output schema. The [receiver lab](https://lesue1.github.io/forkgloss/receiver-lab.html) lets you compare the replies, prompts and expected answers and inspect the effect of constraining the decoder. [Study protocol, logs and offline scorer](bench/README.md#two-independent-local-receivers)
 
 ## Contributing and license
 
