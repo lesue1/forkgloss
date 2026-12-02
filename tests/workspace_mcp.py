@@ -5,11 +5,12 @@ offline. The subprocess runs outside the source checkout with isolated imports.
 """
 import asyncio
 from contextlib import asynccontextmanager
-from importlib.metadata import version
+from importlib.metadata import distribution, version
 import json
 import os
 from pathlib import Path
 import shutil
+import site
 import subprocess
 import sys
 import tempfile
@@ -69,15 +70,40 @@ def installed_python(base):
     command([sys.executable, '-m', 'pip', 'wheel', '--no-index', '--no-deps',
              '--no-build-isolation', '-w', str(archives), str(source)], base)
     wheel, = archives.glob('forkgloss-*.whl')
-    # Share only the preinstalled SDK/build environment; Forkgloss itself is
-    # installed into this fresh environment and the server uses Python -I.
+    # A nested venv's --system-site-packages points at the base interpreter,
+    # not at the calling venv where CI installed its selected MCP SDK. Bridge
+    # the actual dependency directories explicitly, without inheriting source
+    # paths or PYTHONPATH. Forkgloss must still come from the new wheel below.
     environment = base / 'installed'
-    command([sys.executable, '-m', 'venv', '--system-site-packages', str(environment)], base)
+    command([sys.executable, '-m', 'venv', str(environment)], base)
     python = environment / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
-    command([str(python), '-m', 'pip', 'install', '--no-index', '--no-deps', str(wheel)], base)
-    origin = command([str(python), '-I', '-c',
-                      'import forkgloss_workflow; print(forkgloss_workflow.__file__)'], base).strip()
-    assert Path(origin).is_relative_to(environment), origin
+    packages = Path(command([str(python), '-I', '-c',
+                             'import sysconfig; print(sysconfig.get_path("purelib"))'], base).strip())
+    sdk_directories = dict.fromkeys(
+        str(Path(path).resolve()) for path in
+        [distribution('mcp').locate_file(''), *site.getsitepackages()]
+        if Path(path).is_dir()
+    )
+    (packages / 'forkgloss-test-sdk.pth').write_text(
+        '\n'.join(sdk_directories) + '\n', encoding='utf-8')
+    command([str(python), '-m', 'pip', 'install', '--no-index', '--no-deps',
+             '--ignore-installed', str(wheel)], base)
+    probe = json.loads(command([str(python), '-I', '-c', '''
+import importlib
+from importlib.metadata import version
+import json
+import mcp
+names = ['forkgloss', 'forkgloss_workflow', 'forkgloss_workflow.mcp',
+         'forkgloss_workflow.workspace', 'forkgloss_workflow.notes',
+         'forkgloss_workflow.draft', 'forkgloss_workflow.cli']
+print(json.dumps({'sdk': version('mcp'),
+                  'sdk_origin': mcp.__file__,
+                  'modules': {name: importlib.import_module(name).__file__ for name in names}}))
+'''], base))
+    assert probe['sdk'] == version('mcp'), probe
+    assert Path(probe['sdk_origin']).resolve() == Path(sys.modules['mcp'].__file__).resolve(), probe
+    assert all(Path(origin).is_relative_to(environment)
+               for origin in probe['modules'].values()), probe
     return python
 
 

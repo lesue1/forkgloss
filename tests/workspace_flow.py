@@ -216,14 +216,17 @@ class WorkspaceFlow(unittest.TestCase):
         initial = self.save()
         checkpoint = self.repo / '.forkgloss/checkpoint.json'
         original = checkpoint.read_bytes()
-        # On Windows, trailing dots/spaces can alias protected directory names.
-        # Creating real paths also tests rejection on platforms without aliasing.
+        # Win32 normalizes a trailing dot/space differently when it is the final
+        # path component versus an intermediate directory. Create the canonical
+        # target there; on POSIX create the literal name to avoid a missing-file
+        # error concealing a validation failure. Reject the supplied spelling in
+        # both cases, before any file is read.
         for component in ('.git.', '.git ', '.forkgloss.', '.forkgloss '):
             with self.subTest(component=component):
-                directory = self.repo / component
+                directory = self.repo / (component.rstrip(' .') if os.name == 'nt' else component)
                 directory.mkdir(exist_ok=True)
                 (directory / 'probe.txt').write_bytes(b'metadata must not be evidence')
-                with self.assertRaises((ValueError, OSError)):
+                with self.assertRaisesRegex(ValueError, 'must not end with a dot or space'):
                     self.save(files=[f'{component}/probe.txt'],
                               expected_revision=initial['revision'])
                 self.assertEqual(checkpoint.read_bytes(), original)
