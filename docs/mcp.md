@@ -1,6 +1,43 @@
 # Connect a coding assistant over MCP
 
-A host that launches local MCP servers can give its assistant three Forkgloss tools. The host chooses one handoff file and one repository checkout at startup. A tool call can supply inputs and sample scenarios. Repository paths and the choice of handoff stay in the host configuration. The server uses stdin and stdout and makes no model calls.
+Forkgloss 0.3.0 and newer include a local MCP server in the installed Python package. Use the current source checkout if a matching wheel has not been published; the 0.2.1 release wheel omits this adapter. The server uses stdin and stdout and makes no model calls. Choose a project workspace for save/resume, or keep a handoff and optional input fixed for read-only evaluation.
+
+## Save and resume a project
+
+Install the package and its optional MCP dependency from the Forkgloss checkout:
+
+```sh
+python -m pip install ".[mcp]"
+```
+
+Then generate the configuration for the project you want to work on:
+
+```sh
+forkgloss setup --repo /absolute/path/to/project --client claude
+forkgloss setup --repo /absolute/path/to/project --client codex
+```
+
+The command prints the client-specific configuration without editing existing settings. It launches the installed `forkgloss_workflow.mcp` module using the current Python environment. Paths are passed as separate arguments, so a Windows project such as `C:\Users\新神\My Project` does not need shell quoting inside the configuration. [Where to add the generated entry and what to ask the assistant](workspaces.md#connect-claude-code-or-codex)
+
+The equivalent server command is:
+
+```sh
+forkgloss-mcp --workspace /absolute/path/to/project
+```
+
+| Workspace tool | What it does |
+| --- | --- |
+| `resume_checkpoint()` | Reads the latest task context and verifies its checkpoint and declared project files. |
+| `save_checkpoint(goal, summary, next_steps, files, document?, expected_revision?)` | Writes task context and hashes the named files. Replacing an existing checkpoint requires its observed revision. |
+| `evaluate_saved_decision(inputs)` | Evaluates an optional saved requirement or draft after checking both task and decision evidence. |
+
+Workspace tools always use the project chosen at startup. Read and evaluate calls reload the latest checkpoint, so the next assistant can observe a save without restarting the server. Save is annotated as a write; the other two tools are read-only. `review_evidence` requires inspection before relying on affected assumptions. `ready` reports consistency, not proof that a progress summary is correct or authorization to apply a patch. [Checkpoint contract and CLI exit codes](workspaces.md#read-the-result-correctly)
+
+The server does not attach itself to client lifecycle events. The assistant must call resume/save, and both clients must use the same project files. Existing handoff-bound and input-bound sessions below retain their startup snapshots.
+
+## Bind one decision for read-only evaluation
+
+A host that launches local MCP servers can give its assistant three decision tools. The host chooses one handoff file and one repository checkout at startup. A tool call can supply inputs and sample scenarios. Repository paths and the choice of handoff stay in the host configuration.
 
 | Tool | What it returns |
 | --- | --- |
@@ -8,7 +45,7 @@ A host that launches local MCP servers can give its assistant three Forkgloss to
 | `evaluate_handoff(inputs)` | The interpreter result for this input, including `ask` when the listed interpretations disagree. |
 | `distinguish_cases(scenarios)` | A replayable set of witnesses and any candidates that agree throughout the sample. Accepts an open handoff. |
 
-Install the pinned official SDK in a virtual environment. The core CLI remains usable with the standard library.
+For the source-checkout transport test, install the pinned official SDK in a virtual environment. The core and checkpoint CLIs remain usable with the standard library.
 
 ```sh
 python -m venv .venv-mcp
@@ -38,9 +75,13 @@ In a client that accepts an `mcpServers` map, substitute absolute paths from you
 
 Ask the assistant to call `read_handoff`, then `evaluate_handoff` with `{"inputs":{"sizes":[4,4],"header":2,"cap":10}}`. The expected result is `ask`: `per_batch` is true and `per_item` is false. Replacing the pinned file makes the next evaluation return `review_evidence` with the affected relative path. Restart the server to bind a different handoff.
 
+From an installed package, replace the source script invocation with `forkgloss-mcp --handoff HANDOFF.json --repo PROJECT`, or use `python -m forkgloss_workflow.mcp` with those same arguments. The original `mcp_server.py` entry point remains available in a source checkout.
+
 The transport smoke test uses the [official Python client and server SDK](https://github.com/modelcontextprotocol/python-sdk). A particular assistant's choice to call a tool is a separate behavior to measure.
 
-A compatibility check with the official 1.29.0 client negotiated protocol version `2025-11-25`, discovered all three tools and received the same `ask` result from the 2.3.0 server. The current CI job runs the pinned 2.3.0 client and server over stdio.
+A previous compatibility check with the official 1.29.0 client negotiated protocol version `2025-11-25`, discovered all three decision tools and received the same `ask` result from the 2.3.0 server. The adapter now supports official SDK versions `>=1.29,<3`. CI is configured to run the installed workspace transport check with both 1.29.0 and 2.3.0; the original fixed-decision transport suite also runs with 2.3.0.
+
+`python tests/workspace_mcp.py` builds and installs the wheel, launches two MCP clients against the same temporary project, saves with one and resumes with the other. It checks file drift, conflicting updates and fixed-input receipt compatibility. The installed workspace check has passed locally with SDK 1.29.0; consult the commit's CI results for the matrix results. Installing only the core package still supports save/resume and receipt verification; launching an MCP server without its optional SDK reports how to install the extra.
 
 ## Bind a particular request
 
