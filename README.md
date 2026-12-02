@@ -13,6 +13,23 @@ Suppose a user says to include a two-byte header in a ten-byte limit. One four-b
 
 [Compare actual model replies](https://lesue1.github.io/forkgloss/receiver-lab.html) · [Try the witness lab](https://lesue1.github.io/forkgloss/witness-lab.html) · [Budget handoff](https://lesue1.github.io/forkgloss/offline-handoff.html) · [Code patch replay](https://lesue1.github.io/forkgloss/draft-review.html) · [中文指南](docs/zh.md)
 
+## Save work and switch assistants
+
+Version 0.3.0 of the Python source package includes a project checkpoint workflow. Save the goal, progress and next steps, choose files whose contents matter, and let the next assistant check those files when it resumes. An existing executable decision or draft can travel with the checkpoint. Older 0.2.1 release wheels do not include these commands; use this source checkout unless a 0.3.0 or newer wheel is available.
+
+Install from a cloned checkout with `python -m pip install .`, then run these commands in a project containing a `README.md`:
+
+```sh
+forkgloss save --repo . --goal "Finish the project setup" --summary "The instructions are drafted; the fresh-install check is pending." --next-step "Test the documented installation." --file README.md
+forkgloss resume --repo .
+```
+
+The checkpoint is saved in `.forkgloss/checkpoint.json`. A changed file produces `review_evidence`; an intact snapshot produces `ready`, while an attached unresolved decision stays unresolved. Each update must include the `revision` returned by `resume` as `--expected-revision`, so another assistant's progress cannot be silently overwritten.
+
+For Claude Code or Codex, install the optional local MCP adapter with `python -m pip install ".[mcp]"` from the Forkgloss checkout. `forkgloss setup --repo /path/to/project --client claude` or `--client codex` prints the matching configuration. Once connected, ask the assistant to call `resume_checkpoint` when taking over and `save_checkpoint` before handing off. [Full setup, Windows commands and result meanings](docs/workspaces.md)
+
+This saves authored task context and checks declared file hashes. It does not transfer a whole conversation, find all ambiguities automatically, or establish that the next assistant will produce a better patch. The evaluation evidence below remains separate from this workflow.
+
 ## Run it in a minute
 
 Clone the repository and run the Python 3.11+ reference implementation. It uses the standard library.
@@ -31,11 +48,11 @@ node cli.mjs examples/headers.handoff.json examples/changed.json examples/repo
 
 To try the browser demo, open [offline-handoff.html](offline-handoff.html) from your checkout. Switch from one passenger to two to see the interpretations diverge. A second [interactive replay](draft-review.html) shows an actual code patch and the input that distinguishes four output rows from five.
 
-To give a coding assistant the same interpreter, configure the [local MCP server](docs/mcp.md). The host binds one handoff and checkout. The assistant can read the saved decision, evaluate new inputs and request distinguishing examples.
+To give a coding assistant the same interpreter, configure the [local MCP server](docs/mcp.md). Bind a project for save/resume, or bind one handoff and checkout for read-only evaluation and distinguishing examples.
 
 ## Use Forkgloss in another project
 
-Download the wheel or npm archive from [GitHub Releases](https://github.com/lesue1/forkgloss/releases). Both SDKs have zero runtime dependencies. To install Python from a local checkout, run this in your application's virtual environment.
+Released interpreter wheels and npm archives are available from [GitHub Releases](https://github.com/lesue1/forkgloss/releases). Both core SDKs have zero runtime dependencies. The checkpoint workflow above requires Python package 0.3.0 or newer; a 0.2.1 archive provides the interpreter only. To install the current Python package from a local checkout, run this in your application's virtual environment.
 
 ```sh
 python -m pip install /path/to/forkgloss
@@ -49,7 +66,7 @@ result = evaluate(handoff, {"sizes": [4, 4], "header": 2, "cap": 10}, repo_path)
 
 Here `handoff` is the parsed [header example](examples/headers.handoff.json) and `repo_path` points to its [evidence checkout](examples/repo). The result is `ask` with one true and one false prediction. Use `forkgloss run HANDOFF.json INPUT.json --repo REPO` from a shell.
 
-For Node 18+, run `npm pack` in the Forkgloss checkout. In your own JavaScript project, run `npm install /path/to/forkgloss-0.2.1.tgz`. Both SDKs install from source without a package registry release.
+For Node 18+, run `npm pack` in the Forkgloss checkout. In your own JavaScript project, run `npm install /path/to/forkgloss-0.3.0.tgz`. Both SDKs install from source without a package registry release. The project checkpoint and MCP workflow is included in the Python package; the JavaScript package remains the decision interpreter.
 
 ```js
 import { evaluateRepository } from 'forkgloss/repository';

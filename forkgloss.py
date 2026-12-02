@@ -234,7 +234,7 @@ def select(pack, candidate_id, statement):
     return validate(updated)
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
     check = sub.add_parser("validate")
@@ -253,7 +253,7 @@ def main():
     choose.add_argument("pack")
     choose.add_argument("candidate")
     choose.add_argument("--statement", required=True, help="the user's clarification")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     def read(name):
         return json.loads(Path(name).read_text(encoding="utf-8-sig"))
     pack = validate(read(args.pack))

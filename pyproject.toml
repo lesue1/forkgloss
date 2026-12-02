@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "forkgloss"
-version = "0.2.1"
+version = "0.3.0"
 description = "Evaluate competing interpretations of an unresolved requirement"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -12,12 +12,17 @@ license = "MIT"
 license-files = ["LICENSE"]
 authors = [{name = "Forkgloss contributors"}]
 
+[project.optional-dependencies]
+mcp = ["mcp>=1.29,<3"]
+
 [project.urls]
 Repository = "https://github.com/lesue1/forkgloss"
 Documentation = "https://github.com/lesue1/forkgloss/blob/main/docs/spec.md"
 
 [project.scripts]
-forkgloss = "forkgloss:cli"
+forkgloss = "forkgloss_workflow.cli:cli"
+forkgloss-mcp = "forkgloss_workflow.mcp:cli"
 
 [tool.setuptools]
 py-modules = ["forkgloss"]
+packages = ["forkgloss_workflow"]
