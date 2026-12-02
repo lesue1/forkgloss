@@ -1,13 +1,16 @@
 import copy
+import hashlib
 import json
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import tracemalloc
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
+from forkgloss import audit
 from handoff import select, validate, witness
 
 EX = ROOT/'examples'
@@ -18,6 +21,29 @@ SCENARIOS = json.loads((EX/'scenarios.json').read_text())
 
 
 class Workflow(unittest.TestCase):
+    def test_audit_memory_stays_below_the_evidence_file_size(self):
+        # Trace only the audit, outside fixture construction. Leave ample
+        # headroom for buffering without allowing a full-file allocation.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'evidence.bin'
+            data = b'abcdefgh' * (1024 * 1024) + b'end'
+            path.write_bytes(data)
+            expected = hashlib.sha256(data).hexdigest()
+            del data
+            tracing = tracemalloc.is_tracing()
+            if not tracing:
+                tracemalloc.start()
+            try:
+                tracemalloc.reset_peak()
+                initial = tracemalloc.get_traced_memory()[0]
+                stale = audit({path.name: expected}, tmp)
+                peak = tracemalloc.get_traced_memory()[1] - initial
+            finally:
+                if not tracing:
+                    tracemalloc.stop()
+            self.assertEqual(stale, [])
+            self.assertLess(peak, 2 * 1024 * 1024)
+
     def test_distinguishing_input(self):
         result = witness(DATA,SCENARIOS,REPO)
         self.assertEqual(result['index'],1)

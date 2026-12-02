@@ -43,6 +43,8 @@ def check_workspace_install(python, cli, scripts, consumer, pack):
     assert report['revision'] == saved['revision']
     note = run([cli, 'resume', '--repo', project, '--format', 'markdown'], consumer)
     assert '交接给下一位助手' in note, note
+    checked = note.split('## Files checked\n', 1)[1].split('\n## ', 1)[0]
+    assert task_file.name in checked and all(name in checked for name in pack['files']), checked
     result = json.loads(run([cli, 'evaluate-saved', consumer / 'input.json',
                              '--repo', project], consumer, expected=2))
     assert result['status'] == 'ask', result

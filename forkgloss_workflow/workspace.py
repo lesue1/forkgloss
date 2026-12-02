@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import tempfile
 
-from forkgloss import audit, evaluate, require, shape, text
+from forkgloss import evaluate, require, shape, text
 from .notes import check_document, fenced
 
 VERSION = 'workspace-checkpoint/0.1'
@@ -101,28 +101,27 @@ def _validate(checkpoint, root):
     for name, digest in files.items():
         _relative(name)
         require(type(digest) is str and SHA256.fullmatch(digest), 'invalid file sha256')
-    if checkpoint['document'] is not None:
-        check_document(checkpoint['document'], root)
+    document = checkpoint['document']
+    checked_document = check_document(document, root) if document is not None else None
     require(len(canonical(checkpoint)) <= MAX_BYTES - 256, 'checkpoint exceeds 2 MiB')
-    return checkpoint
+    return checked_document
 
 
 def _load(root):
     target = _state_dir(root) / 'checkpoint.json'
     require(not _linked(target), 'checkpoint must not be a symlink or junction')
     if not target.exists():
-        return None
+        return None, None
     record = read_json(target)
     shape(record, 'revision checkpoint')
     revision = record['revision']
     require(type(revision) is str and SHA256.fullmatch(revision), 'invalid checkpoint revision')
     actual = hashlib.sha256(canonical(record['checkpoint'])).hexdigest()
     require(actual == revision, 'checkpoint checksum mismatch')
-    _validate(record['checkpoint'], root)
-    return record
+    return record, _validate(record['checkpoint'], root)
 
 
-def _report(record, root):
+def _report(record, root, checked_document=None):
     if record is None:
         return {'status': 'no_checkpoint'}
     checkpoint = record['checkpoint']
@@ -138,9 +137,13 @@ def _report(record, root):
     decision = None
     semantic_files = {}
     if document is not None:
-        pack, decision = check_document(document, root)
+        # Resume can reuse the current load. Save must check again after writing.
+        if checked_document is None:
+            checked_document = check_document(document, root)
+        pack, decision = checked_document
         semantic_files = pack['files']
-        changed.extend(audit(semantic_files, root))
+        if decision is not None and decision['status'] == 'review_evidence':
+            changed.extend(decision['files'])
         if decision is None:
             choice = pack['selection']
             decision = ({'status': 'open_decision', 'question': pack['question']}
@@ -159,7 +162,8 @@ def _report(record, root):
 def resume_checkpoint(repo):
     """Reload saved context and audit current bytes; ready does not authorize any action."""
     root = project_root(repo)
-    return _report(_load(root), root)
+    record, checked_document = _load(root)
+    return _report(record, root, checked_document)
 
 
 def save_checkpoint(repo, *, goal, summary, next_steps, files, document=None,
@@ -199,7 +203,7 @@ def save_checkpoint(repo, *, goal, summary, next_steps, files, document=None,
     try:
         with os.fdopen(fd, 'w', encoding='ascii') as stream:
             stream.write(str(os.getpid()))
-        current = _load(root)
+        current, _ = _load(root)
         current_revision = current['revision'] if current else None
         require(current_revision == expected_revision,
                 'checkpoint revision conflict; resume first and pass its expected_revision')
@@ -243,6 +247,16 @@ def render_checkpoint(report):
              '## Saved progress', fenced(checkpoint['summary']), '## Next steps']
     parts.append(fenced('\n'.join(f'{i}. {step}' for i, step in enumerate(checkpoint['next_steps'], 1)))
                  if checkpoint['next_steps'] else 'No next steps recorded.')
+    checked = set(checkpoint['files'])
+    document = checkpoint['document']
+    if document is not None:
+        handoff = document['handoff'] if document['version'] == 'local-draft/0.1' else document
+        checked.update(handoff['files'])
+    parts.append('## Files checked')
+    if checked:
+        parts += ['Only declared files were checked.', fenced('\n'.join(sorted(checked)))]
+    else:
+        parts.append('No files were declared. No project files were checked.')
     if report['changed_files']:
         parts += ['## Files to review', fenced('\n'.join(report['changed_files']))]
     parts += ['## Evidence', f"Evidence: `{report['evidence']}`",
@@ -250,7 +264,7 @@ def render_checkpoint(report):
     if report['decision_status'] is not None:
         parts += ['## Decision state', fenced(json.dumps(report['decision_status'],
                    ensure_ascii=False, indent=2), 'json')]
-    if checkpoint['document'] is not None:
-        parts += ['## Saved executable decision', fenced(json.dumps(checkpoint['document'],
+    if document is not None:
+        parts += ['## Saved executable decision', fenced(json.dumps(document,
                    ensure_ascii=False, indent=2), 'json')]
     return '\n\n'.join(parts) + '\n'

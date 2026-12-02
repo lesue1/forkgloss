@@ -18,7 +18,7 @@ For an assistant that launches local MCP servers, install the optional MCP depen
 python -m pip install ".[mcp]"
 ```
 
-For the core CLI without a source checkout, install the [v0.3.0 release wheel](https://github.com/lesue1/forkgloss/releases/download/v0.3.0/forkgloss-0.3.0-py3-none-any.whl) with `python -m pip install` followed by its URL or downloaded path. The core SDK, command-line checkpoint workflow and note tools have no runtime dependencies. The optional MCP extra accepts official Python SDK versions from 1.29 up to, but excluding, 3.0.
+For the core CLI without a source checkout, install the [v0.3.1 release wheel](https://github.com/lesue1/forkgloss/releases/download/v0.3.1/forkgloss-0.3.1-py3-none-any.whl) with `python -m pip install` followed by its URL or downloaded path. The core SDK, command-line checkpoint workflow and note tools have no runtime dependencies. The optional MCP extra accepts official Python SDK versions from 1.29 up to, but excluding, 3.0.
 
 On Windows, `py -3.11` can replace `python` when selecting your interpreter. In an activated virtual environment, use `python`. The examples below are single-line commands that also work in PowerShell. Quote project paths containing spaces.
 
@@ -41,7 +41,9 @@ Snapshot paths are relative to `--repo` and use forward slashes, including on Wi
 forkgloss resume --repo . --format markdown
 ```
 
-This Markdown is a report of the current check, not the recoverable portable-note format described in [the note specification](spec.md#portable-markdown).
+In v0.3.1 and later, **Files checked** lists the paths declared by the task and any attached decision or draft. **Files to review** lists the subset that needs inspection. A `ready` report can cover as little as one file. The original v0.3.0 wheel omits the **Files checked** list from Markdown.
+
+For a recoverable portable note, use the [portable-note format](spec.md#portable-markdown).
 
 ### Update without overwriting another assistant's progress
 
