@@ -38,10 +38,10 @@ Suppose a user says to include a two-byte header in a ten-byte limit. One four-b
 
 ## Save work and switch assistants
 
-Install the [v0.3.0 Python wheel](https://github.com/lesue1/forkgloss/releases/tag/v0.3.0) in a virtual environment. The core CLI runs offline after installation.
+Install the [v0.3.1 Python wheel](https://github.com/lesue1/forkgloss/releases/tag/v0.3.1) in a virtual environment. The core CLI runs offline after installation.
 
 ```sh
-python -m pip install https://github.com/lesue1/forkgloss/releases/download/v0.3.0/forkgloss-0.3.0-py3-none-any.whl
+python -m pip install https://github.com/lesue1/forkgloss/releases/download/v0.3.1/forkgloss-0.3.1-py3-none-any.whl
 ```
 
 In your own project, choose the files your progress note relies on. For a project with a `README.md`, try these commands:
@@ -91,7 +91,7 @@ result = evaluate(handoff, {"sizes": [4, 4], "header": 2, "cap": 10}, repo_path)
 
 Here `handoff` is the parsed [header example](examples/headers.handoff.json) and `repo_path` points to its [evidence checkout](examples/repo). The result is `ask` with one true and one false prediction. Use `forkgloss run HANDOFF.json INPUT.json --repo REPO` from a shell.
 
-For Node 18+, run `npm pack` in the Forkgloss checkout. In your own JavaScript project, run `npm install /path/to/forkgloss-0.3.0.tgz`. Both SDKs install from source without a package registry release. The project checkpoint and MCP workflow is included in the Python package; the JavaScript package remains the decision interpreter.
+For Node 18+, run `npm pack` in the Forkgloss checkout. In your own JavaScript project, run `npm install /path/to/forkgloss-0.3.1.tgz`. Both SDKs install from source without a package registry release. The project checkpoint and MCP workflow is included in the Python package; the JavaScript package remains the decision interpreter.
 
 ```js
 import { evaluateRepository } from 'forkgloss/repository';

@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from forkgloss_workflow.workspace import (
-    evaluate_checkpoint, resume_checkpoint, save_checkpoint,
+    evaluate_checkpoint, render_checkpoint, resume_checkpoint, save_checkpoint,
 )
 
 
@@ -47,6 +47,36 @@ class WorkspaceFlow(unittest.TestCase):
     def save(self, **changes):
         return save_checkpoint(self.repo, **{**self.fields, **changes})
 
+    def test_markdown_discloses_unchanged_task_files(self):
+        (self.repo / 'package.json').write_bytes(b'{}')
+        self.save(files=['package.json'], summary='The project runs CI on pull requests.')
+        note = render_checkpoint(resume_checkpoint(self.repo))
+        self.assertIn('Evidence: `verified`', note)
+        self.assertIn('## Files checked', note)
+        self.assertIn('```text\npackage.json\n```', note)
+        self.assertNotIn('## Files to review', note)
+
+    def test_markdown_includes_files_declared_only_by_a_decision_or_draft(self):
+        revision = None
+        for document in (self.document, read_json(ROOT / 'examples/stagger/local-draft.json')):
+            with self.subTest(version=document['version']):
+                saved = self.save(files=[], document=document, expected_revision=revision)
+                revision = saved['revision']
+                note = render_checkpoint(resume_checkpoint(self.repo))
+                files_section = note.split('## Files checked\n', 1)[1].split('\n## ', 1)[0]
+                self.assertIn('```text\nmore_itertools/more.py\n```', files_section)
+
+    def test_markdown_separates_full_scope_from_files_to_review(self):
+        self.save(files=[self.task_file.name, 'more_itertools/more.py'], document=self.document)
+        self.task_file.write_bytes(b'Updated after the handoff')
+        note = render_checkpoint(resume_checkpoint(self.repo))
+        scope = note.split('## Files checked\n', 1)[1].split('\n## ', 1)[0]
+        review = note.split('## Files to review\n', 1)[1].split('\n## ', 1)[0]
+        self.assertIn('```text\nmore_itertools/more.py\n记录 空格.txt\n```', scope)
+        self.assertEqual(scope.count('more_itertools/more.py'), 1)
+        self.assertIn('记录 空格.txt', review)
+        self.assertNotIn('more_itertools/more.py', review)
+
     def test_empty_project_and_task_only_roundtrip(self):
         self.assertEqual(resume_checkpoint(self.repo)['status'], 'no_checkpoint')
         self.assertEqual(evaluate_checkpoint(self.repo, {})['status'], 'no_checkpoint')
@@ -74,6 +104,7 @@ class WorkspaceFlow(unittest.TestCase):
         report = self.save(files=[])
         self.assertEqual(report['evidence'], 'no_files_declared')
         self.assertEqual(resume_checkpoint(self.repo)['evidence'], 'no_files_declared')
+        self.assertIn('No project files were checked.', render_checkpoint(report))
 
     def test_saved_decision_evaluates_without_selecting_an_interpretation(self):
         original = copy.deepcopy(self.document)
@@ -243,6 +274,58 @@ class WorkspaceFlow(unittest.TestCase):
         with self.assertRaises((ValueError, OSError)):
             self.save()
         self.assertEqual(list(outside.iterdir()), [])
+
+
+    def test_resume_checks_each_evidence_policy_once_per_call(self):
+        from unittest.mock import patch
+
+        name = next(iter(self.document['files']))
+        target = self.repo / name
+        original = target.read_bytes()
+        open_file = Path.open
+        opens = []
+
+        def count_open(path, *args, **kwargs):
+            if path == target:
+                opens.append(path)
+            return open_file(path, *args, **kwargs)
+
+        selected = {**self.document, 'selection': {'id': 'per_batch', 'statement': 'Per batch.'}}
+        draft = read_json(ROOT / 'examples/stagger/local-draft.json')
+        revision = None
+        for document, expected in [(self.document, 'open_decision'),
+                                   (selected, 'recorded_selection'), (draft, 'awaiting_user')]:
+            with self.subTest(document=expected):
+                target.write_bytes(original)
+                revision = self.save(files=[name], document=document,
+                                     expected_revision=revision)['revision']
+                for content, changed in [(original, False), (b'new evidence', True), (original, False)]:
+                    target.write_bytes(content)
+                    opens.clear()
+                    with patch.object(Path, 'open', count_open):
+                        result = resume_checkpoint(self.repo)
+                    self.assertEqual(result['status'], 'review_evidence' if changed else 'ready')
+                    self.assertEqual(result['changed_files'], [name] if changed else [])
+                    self.assertEqual(result['decision_status']['status'],
+                                     'review_evidence' if changed else expected)
+                    # Task and decision paths have distinct resolution rules.
+                    self.assertLessEqual(len(opens), 2)
+
+    def test_save_reports_decision_drift_after_checkpoint_write(self):
+        from unittest.mock import patch
+
+        name = next(iter(self.document['files']))
+        replace = os.replace
+
+        def finish_write(source, target):
+            replace(source, target)
+            (self.repo / name).write_bytes(b'edited while saving')
+
+        with patch.object(os, 'replace', finish_write):
+            result = self.save(files=[], document=self.document)
+        self.assertEqual(result['status'], 'review_evidence')
+        self.assertEqual(result['changed_files'], [name])
+        self.assertEqual(result['decision_status'], {'status': 'review_evidence', 'files': [name]})
 
 
 if __name__ == '__main__':

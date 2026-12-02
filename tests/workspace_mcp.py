@@ -77,15 +77,20 @@ def installed_python(base):
     environment = base / 'installed'
     command([sys.executable, '-m', 'venv', str(environment)], base)
     python = environment / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
-    packages = Path(command([str(python), '-I', '-c',
-                             'import sysconfig; print(sysconfig.get_path("purelib"))'], base).strip())
+    # Isolated Python can use a different pipe encoding on Windows. Keep the
+    # path exchange ASCII even when the temporary directory contains Unicode.
+    packages = Path(json.loads(command([str(python), '-I', '-c',
+        'import json, sysconfig; print(json.dumps(sysconfig.get_path("purelib")))'], base)))
     sdk_directories = dict.fromkeys(
         str(Path(path).resolve()) for path in
         [distribution('mcp').locate_file(''), *site.getsitepackages()]
         if Path(path).is_dir()
     )
+    # Use normal site processing for these trusted test dependencies. Merely
+    # adding the directory omits pywin32's own .pth setup on Windows.
     (packages / 'forkgloss-test-sdk.pth').write_text(
-        '\n'.join(sdk_directories) + '\n', encoding='utf-8')
+        ''.join(f'import site; site.addsitedir({ascii(path)})\n' for path in sdk_directories),
+        encoding='ascii')
     command([str(python), '-m', 'pip', 'install', '--no-index', '--no-deps',
              '--ignore-installed', str(wheel)], base)
     probe = json.loads(command([str(python), '-I', '-c', '''

@@ -122,11 +122,11 @@ class Distinctions(unittest.TestCase):
         pack = load('headers.handoff.json')
         neutral, different = load('scenarios.json')
         sample = [neutral] * 100 + [different]
-        original = Path.read_bytes
+        original = Path.open
         for operation in (witness, distinguish):
-            with patch.object(Path, 'read_bytes', autospec=True, side_effect=original) as reads:
+            with patch.object(Path, 'open', autospec=True, side_effect=original) as reads:
                 operation(pack, sample, REPO)
-                self.assertEqual(reads.call_count, 1)
+                reads.assert_called_once_with((REPO / 'more_itertools/more.py').resolve(), 'rb')
                 operation(pack, sample, REPO)
                 self.assertEqual(reads.call_count, 2)
 

@@ -4,22 +4,24 @@
 
 **[免安装试一次交接](https://lesue1.github.io/forkgloss/checkpoint.html)**。上一个助手说“客户端默认重试 3 次”，准备让你接着写文档。点一下，把配置改成 1 次，再看下一个助手接手时，Forkgloss 会提醒它打开哪个文件。网页展示真实命令的两次输出，不会读取你的项目。
 
-要在自己的项目用，需要 Python 3.11 或更新版本。进入虚拟环境，安装 [v0.3.0 预发行版](https://github.com/lesue1/forkgloss/releases/tag/v0.3.0) 的 Python 包：
+要在自己的项目用，需要 Python 3.11 或更新版本。进入虚拟环境，安装 [v0.3.1 预发行版](https://github.com/lesue1/forkgloss/releases/tag/v0.3.1) 的 Python 包：
 
 ```sh
-python -m pip install https://github.com/lesue1/forkgloss/releases/download/v0.3.0/forkgloss-0.3.0-py3-none-any.whl
+python -m pip install https://github.com/lesue1/forkgloss/releases/download/v0.3.1/forkgloss-0.3.1-py3-none-any.whl
 ```
 
 然后切到自己的项目目录。下面以有 `README.md` 的项目为例；`--file` 换成你希望接手者核对的实际文件，可以重复写多个：
 
 ```sh
 forkgloss save --repo . --goal "完成项目安装流程" --summary "安装说明已写好，尚未验证全新环境。" --next-step "在干净环境按说明安装并核对结果。" --file README.md
-forkgloss resume --repo .
+forkgloss resume --repo . --format markdown
 ```
 
 记录存在项目自己的 `.forkgloss/checkpoint.json`。下一个助手用同一个项目目录，调用 `resume`，就能拿到目标、进度、下一步和文件检查结果。`ready` 表示记录完整、声明的文件与保存时一致；`review_evidence` 会列出变动或缺失的文件，需要先核对。它不会把“已完成测试”这种文字陈述自动当作经过验证的事实。
 
 `--file` 使用相对于项目目录的路径；Windows 也用 `/`，例如 `src/main.py` 或 `notes/设计记录.md`。不支持绝对路径、`..`、反斜杠、冒号、以点或空格结尾的路径段，以及 `.git`/`.forkgloss` 内的文件。选择项目内的普通文件，不要选择符号链接。如果没有声明任何文件，结果会注明 `no_files_declared`，表示没有核对仓库证据。
+
+从 v0.3.1 起，运行 `forkgloss resume --repo . --format markdown`，可以看到这次核对过哪些文件，以及哪些还要复查。最早发布的 v0.3.0 安装包没有在 Markdown 中列出完整核对范围。
 
 再次保存时，先读 `resume` 返回的 `revision`，然后给 `save` 加上 `--expected-revision 那串revision`，并传入完整的新进度、文件列表和需要保留的规则。这样两个助手同时接力时，后来的保存不能悄悄覆盖别人刚写的进度。
 
@@ -136,6 +138,6 @@ Qwen2.5-0.5B 和 SmolLM2-360M 各自对 18 道题的六种写法作答。216 次
 
 ## 安装到自己的项目
 
-在应用的 Python 虚拟环境中运行 `python -m pip install /path/to/forkgloss`，即可通过 `from forkgloss import evaluate` 调用解释器。Node 项目可以先在源码目录运行 `npm pack`，再从应用目录运行 `npm install /path/to/forkgloss-0.3.0.tgz`。两个 SDK 都支持核对仓库文件并返回需要澄清的输入。源码包可直接本地安装；项目 checkpoint 与 MCP 工作流随 Python 包提供，JavaScript 包继续提供规则解释器。[Python 和 JavaScript 示例](../README.md#use-forkgloss-in-another-project)
+在应用的 Python 虚拟环境中运行 `python -m pip install /path/to/forkgloss`，即可通过 `from forkgloss import evaluate` 调用解释器。Node 项目可以先在源码目录运行 `npm pack`，再从应用目录运行 `npm install /path/to/forkgloss-0.3.1.tgz`。两个 SDK 都支持核对仓库文件并返回需要澄清的输入。源码包可直接本地安装；项目 checkpoint 与 MCP 工作流随 Python 包提供，JavaScript 包继续提供规则解释器。[Python 和 JavaScript 示例](../README.md#use-forkgloss-in-another-project)
 
 也可以在 [GitHub Releases](https://github.com/lesue1/forkgloss/releases) 下载已经发布的安装包。使用项目 checkpoint/MCP 工作流需要 0.3.0 或更新的 Python 包；若没有对应 wheel，请安装当前源码。两个运行时继续采用 0.2.1 起统一的文本规则，308 项跨语言检查覆盖中文、emoji、组合附加符、换行和异常代理码位。

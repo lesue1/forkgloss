@@ -116,8 +116,10 @@ def audit(files, repo):
     for name, digest in files.items():
         try:
             path = (root / name).resolve(strict=True)
-            matches = (path.is_relative_to(root) and path.is_file() and
-                       hashlib.sha256(path.read_bytes()).hexdigest() == digest)
+            matches = False
+            if path.is_relative_to(root) and path.is_file():
+                with path.open("rb") as stream:
+                    matches = hashlib.file_digest(stream, "sha256").hexdigest() == digest
         except (OSError, RuntimeError):
             matches = False
         if not matches:
