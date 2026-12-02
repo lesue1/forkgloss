@@ -1,5 +1,59 @@
 # 离线交接怎么用
 
+## 先把自己的项目接起来
+
+当前 0.3.0 Python 源码包包含“保存进度 → 换助手 → 核对文件 → 接着做”的工作流。可以先保存普通项目进度，有需要时再附上原来的可执行需求规则。你不必为了保存进度而学习规则语法。旧版 0.2.1 wheel 不含这些命令；若 Releases 还没有 0.3.0 或更新的安装包，请按下面的方法安装当前源码。
+
+在下载的 Forkgloss 源码目录中安装一次，需要 Python 3.11+：
+
+```sh
+python -m pip install .
+```
+
+然后切到自己的项目目录。下面以有 `README.md` 的项目为例；`--file` 换成你希望接手者核对的实际文件，可以重复写多个：
+
+```sh
+forkgloss save --repo . --goal "完成项目安装流程" --summary "安装说明已写好，尚未验证全新环境。" --next-step "在干净环境按说明安装并核对结果。" --file README.md
+forkgloss resume --repo .
+```
+
+记录存在项目自己的 `.forkgloss/checkpoint.json`。下一个助手用同一个项目目录，调用 `resume`，就能拿到目标、进度、下一步和文件检查结果。`ready` 表示记录完整、声明的文件与保存时一致；`review_evidence` 会列出变动或缺失的文件，需要先核对。它不会把“已完成测试”这种文字陈述自动当作经过验证的事实。
+
+`--file` 使用相对于项目目录的路径；Windows 也用 `/`，例如 `src/main.py` 或 `notes/设计记录.md`。不支持绝对路径、`..`、反斜杠、冒号、以点或空格结尾的路径段，以及 `.git`/`.forkgloss` 内的文件。选择项目内的普通文件，不要选择符号链接。如果没有声明任何文件，结果会注明 `no_files_declared`，表示没有核对仓库证据。
+
+再次保存时，先读 `resume` 返回的 `revision`，然后给 `save` 加上 `--expected-revision 那串revision`，并传入完整的新进度、文件列表和需要保留的规则。这样两个助手同时接力时，后来的保存不能悄悄覆盖别人刚写的进度。
+
+### 让 Claude Code / Codex 直接调用
+
+在 Forkgloss 源码目录、同一个 Python 环境中装上 MCP 可选依赖：
+
+```sh
+python -m pip install ".[mcp]"
+```
+
+切回要工作的项目，输出对应助手的配置：
+
+```sh
+forkgloss setup --repo . --client claude
+forkgloss setup --repo . --client codex
+```
+
+Claude Code 的配置加到项目 `.mcp.json` 的 `mcpServers` 中；Codex 的配置加到受信任项目的 `.codex/config.toml`。命令只输出配置，不会覆盖已有设置。配置包含当前 Python 和项目的完整路径，支持中文与空格；换机器后需要重新生成。客户端正常要求的项目信任或 MCP 授权仍由客户端处理。[完整配置说明](workspaces.md#connect-claude-code-or-codex)
+
+连好以后，可以直接这样说：
+
+> 开始时先调用 Forkgloss 的 `resume_checkpoint`，读取目标、进度和下一步。看到 `review_evidence`，先看哪些文件变了，再判断旧结论还能不能用。
+
+换助手之前说：
+
+> 先读最新 checkpoint，再用 `save_checkpoint` 保存目标、完成情况、下一步和需要核对的文件。更新时带上刚读到的 `expected_revision`，原来的待决定事项或草稿假设照实保留。
+
+安装本身不会自动触发会话开始/结束钩子，助手需要实际调用这些工具。它也不会把另一个聊天平台的全部记忆搬过来；不同机器之间需要先同步 checkpoint 和相应项目文件。Forkgloss 的保存、核对、解释器都在本地运行，不调用付费模型 API。
+
+已有规则文件可以在保存时加 `--document 规则文件.json`，之后用 `forkgloss evaluate-saved 输入.json --repo 项目目录` 检验。原规则的证据哈希会保留：保存新进度不会把已经过期的规则自动变成有效规则。[英文完整用法与退出码](workspaces.md)
+
+## 体验可执行需求规则
+
 [打开判别实验台](https://lesue1.github.io/forkgloss/witness-lab.html)。缓存“保鲜十秒”有三种候选规则。在第十秒读一次，能看出边界是否包含第十秒；还需要一条最近访问过的记录，才能看出读取会不会续期。取消勾选这条记录，页面会列出剩下分不清的两种解释。你可以把选中的判别输入下载成 JSON，在本地复算。
 
 ```sh
@@ -82,6 +136,6 @@ Qwen2.5-0.5B 和 SmolLM2-360M 各自对 18 道题的六种写法作答。216 次
 
 ## 安装到自己的项目
 
-在应用的 Python 虚拟环境中运行 `python -m pip install /path/to/forkgloss`，即可通过 `from forkgloss import evaluate` 调用解释器。Node 项目可以先在源码目录运行 `npm pack`，再从应用目录运行 `npm install /path/to/forkgloss-0.2.1.tgz`。两个 SDK 都支持核对仓库文件并返回需要澄清的输入。源码包可直接本地安装。[Python 和 JavaScript 示例](../README.md#use-forkgloss-in-another-project)
+在应用的 Python 虚拟环境中运行 `python -m pip install /path/to/forkgloss`，即可通过 `from forkgloss import evaluate` 调用解释器。Node 项目可以先在源码目录运行 `npm pack`，再从应用目录运行 `npm install /path/to/forkgloss-0.3.0.tgz`。两个 SDK 都支持核对仓库文件并返回需要澄清的输入。源码包可直接本地安装；项目 checkpoint 与 MCP 工作流随 Python 包提供，JavaScript 包继续提供规则解释器。[Python 和 JavaScript 示例](../README.md#use-forkgloss-in-another-project)
 
-也可以在 [GitHub Releases](https://github.com/lesue1/forkgloss/releases) 下载安装包。SDK 0.2.1 统一了两端对空白字段的判断，308 项跨语言检查覆盖中文、emoji、组合附加符、换行和异常代理码位。
+也可以在 [GitHub Releases](https://github.com/lesue1/forkgloss/releases) 下载已经发布的安装包。使用项目 checkpoint/MCP 工作流需要 0.3.0 或更新的 Python 包；若没有对应 wheel，请安装当前源码。两个运行时继续采用 0.2.1 起统一的文本规则，308 项跨语言检查覆盖中文、emoji、组合附加符、换行和异常代理码位。

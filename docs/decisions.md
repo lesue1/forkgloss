@@ -37,3 +37,11 @@ The new local writer-to-receiver trial found two correct Qwen answers with no no
 ## Freeze the text validation rules across SDKs
 
 Python and JavaScript disagreed on six single-character requirements under their runtime trim rules. The validation profile now rejects fields made entirely of the protocol's blank characters and rejects isolated UTF-16 surrogates. Valid strings pass through unchanged. The Unicode suite covers quote, label, clarification, goal, question, draft reason and patch text. [Wire profile](spec.md) · [Regression corpus](../tests/text_interop.py)
+
+## 2026-12-02 · Package a project handoff without changing decision semantics
+
+The installed Python SDK previously omitted the note, draft and MCP implementations. Include these under a namespaced workflow package and add a project-bound save/resume adapter. Keep task progress as authored text alongside an optional existing decision, rather than expanding the predicate language to encode an entire conversation.
+
+A checkpoint snapshots only the files named by its writer. The attached decision keeps the hashes of the evidence from which its rules were authored; a newer task snapshot must not silently repin those hashes. Resume checks both layers against the current checkout. Its `ready` state describes consistency, not the truth of a summary or authority to apply a patch.
+
+An update supplies the last observed checkpoint revision. This makes a concurrent writer's change visible instead of silently replacing it. Workspace tools bind one project at startup and reread its checkpoint on each call. Existing handoff-bound and input-bound MCP sessions retain their startup snapshot semantics. [Workflow and client setup](workspaces.md)

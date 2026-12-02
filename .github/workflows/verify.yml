@@ -10,15 +10,22 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: python3 verify.py
   mcp-stdio:
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: ['1.29.0', '2.3.0']
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: python3 -m venv "$RUNNER_TEMP/forkgloss-mcp"
-      - run: '"$RUNNER_TEMP/forkgloss-mcp/bin/python" -m pip install mcp==2.3.0'
-      - run: '"$RUNNER_TEMP/forkgloss-mcp/bin/python" tests/mcp_stdio.py'
+      - run: '"$RUNNER_TEMP/forkgloss-mcp/bin/python" -m pip install "mcp==${{ matrix.sdk }}" setuptools==84.2.1 wheel==0.48.0'
+      - if: matrix.sdk == '2.3.0'
+        run: '"$RUNNER_TEMP/forkgloss-mcp/bin/python" tests/mcp_stdio.py'
+      - run: '"$RUNNER_TEMP/forkgloss-mcp/bin/python" tests/workspace_mcp.py'
   sdk-install:
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
@@ -35,4 +42,5 @@ jobs:
             py=.venv-sdk/bin/python
           fi
           "$py" -m pip install setuptools==84.2.1 wheel==0.48.0
+          "$py" tests/workspace_flow.py
           "$py" tests/sdk_install.py
