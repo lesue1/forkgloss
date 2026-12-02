@@ -14,4 +14,4 @@ for cid in ('first_column','all_columns'):
 data=dict(views=views,results=read_json(root/'study/patch-results.json'))
 page=(root/'docs/draft.template').read_text(encoding='utf-8')
 page=page.replace('__REPLAY__',json.dumps(data,ensure_ascii=True).replace('<',r'\u003c'))
-(root/'draft-review.html').write_text(page,encoding='utf-8')
+(root/'draft-review.html').write_bytes(page.encode('utf-8'))

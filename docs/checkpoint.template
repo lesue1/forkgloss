@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Replay a real Forkgloss checkpoint. Change one retry setting and see what the next coding assistant should recheck.">
+<title>Can the next assistant trust this note? · Forkgloss</title>
+<style>
+:root{color-scheme:light;--ink:#193b33;--soft:#53665d;--green:#175a45;--paper:#f5f5ee;--card:#fffef9;--line:#cbd5c8;--amber:#864a17;--mono:ui-monospace,Consolas,monospace;font:16px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper)}main{max-width:850px;margin:auto;padding:0 clamp(17px,5vw,44px) 42px}
+nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav{min-height:58px;border-bottom:1px solid var(--line)}a{color:var(--green);text-underline-offset:3px}.brand{font-weight:750;font-size:21px;letter-spacing:-.04em;text-decoration:none}
+header{padding:clamp(20px,4vw,37px) 0 19px}h1{font:500 clamp(36px,6vw,58px)/1.05 Georgia,serif;letter-spacing:-.045em;max-width:20ch;margin:0 0 12px}p{margin:6px 0;color:var(--soft)}header p{max-width:62ch}
+.section-label{font:650 12px/1.4 var(--mono);letter-spacing:.045em;text-transform:uppercase;color:var(--soft)}.note{border-left:3px solid #759684;padding:2px 0 2px 16px;margin-bottom:22px}.note blockquote{margin:5px 0;font-size:clamp(18px,3vw,23px);font-weight:600}.note p{font-size:15px}
+fieldset{min-width:0;border:0;padding:0;margin:0}legend{padding:0;font-weight:700;margin-bottom:7px}.choice{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}label{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:7px;margin:0 5px 7px 0;padding:8px 12px;font-size:15px;cursor:pointer}label code{font-size:.85em}
+.choice:checked+label{background:var(--green);color:#fff;border-color:var(--green)}.choice:focus-visible+label,summary:focus-visible,a:focus-visible{outline:3px solid #24845b;outline-offset:3px}.reports{margin-top:6px}.result{display:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:clamp(15px,3vw,25px)}#original:checked~.reports .before,#edited:checked~.reports .after{display:block}.status-line{display:flex;align-items:center;gap:12px;margin:7px 0 3px;flex-wrap:wrap}.status-line h2{font:650 clamp(21px,3.8vw,31px)/1.15 var(--mono);letter-spacing:-.045em;color:var(--green);margin:0}.after .status-line h2{color:var(--amber)}.status-line>code{background:#eff1e9;border-radius:4px;padding:2px 7px;font-size:13px}
+code,pre{font-family:var(--mono)}.files{font-size:14px}.files code{color:var(--ink);margin-left:6px}details{border-top:1px solid var(--line);margin:13px 0 0;padding-top:9px}summary{color:var(--green);cursor:pointer;width:fit-content}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;color:var(--ink)}
+.reproduce{margin-top:20px}.reproduce code{display:inline-block;padding:6px 0;overflow-wrap:anywhere}.reproduce p,footer{font-size:14px}footer{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:480px){label{display:block;margin-right:0}.note{padding-left:12px}.status-line{gap:8px}}
+</style>
+</head>
+<body><main>
+<nav aria-label="Project links"><a class="brand" href="https://github.com/lesue1/forkgloss">Forkgloss</a><a lang="zh" href="https://github.com/lesue1/forkgloss/blob/main/docs/zh.md">中文指南</a></nav>
+<header><h1>Can the next assistant trust this note?</h1><p>One assistant checks the retry setting. Another picks up the documentation change. Switch between two versions of the file to see what the second assistant gets.</p></header>
+<section class="note" aria-label="Saved checkpoint"><div class="section-label">01 / Assistant A saves</div><blockquote>“$summary”</blockquote><p><strong>Next step</strong> · $next_step</p></section>
+<fieldset><legend>Choose the version of <code>$file</code></legend>
+<input class="choice" type="radio" name="version" id="original" checked><label for="original">As saved · <code>$setting = $old</code></label>
+<input class="choice" type="radio" name="version" id="edited"><label for="edited">After edit · <code>$setting = $new</code></label>
+<div class="reports">
+$before
+$after
+</div></fieldset>
+<section class="reproduce"><div class="section-label">Reproduce in a checkout</div>
+<code>python examples/checkpoint_walkthrough.py</code>
+<p>This page replays selected fields from two Python CLI runs in a temporary project. The assistants are roles in the example. The page never reads your files or calls a model.</p></section>
+<footer><a href="https://github.com/lesue1/forkgloss">View on GitHub</a><a href="https://github.com/lesue1/forkgloss/blob/main/examples/checkpoint_walkthrough.py">Read the example</a></footer>
+</main></body></html>

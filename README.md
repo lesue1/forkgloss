@@ -2,7 +2,30 @@
 
 # Forkgloss
 
-Carry an unresolved requirement from one coding assistant to another. Forkgloss stores the competing interpretations and runs them against new inputs. The output tells the next assistant when it can keep working and when it needs a decision.
+Hand a coding task from one assistant to another with a record of what changed. Forkgloss saves the goal, the next step and the files a conclusion depends on. When a requirement still has two plausible meanings, both can travel with a runnable example that tells the next assistant when to ask.
+
+**[Try a handoff in your browser](https://lesue1.github.io/forkgloss/checkpoint.html)** · [Install for Claude Code or Codex](docs/workspaces.md#connect-claude-code-or-codex) · [中文指南](docs/zh.md)
+
+Suppose the outgoing assistant leaves this note: “The client retries three times. Update the example in the user guide.” What should the next assistant write?
+
+| When the next assistant resumes | Forkgloss reports | What to do |
+| --- | --- | --- |
+| The saved `settings.toml` still matches | `ready` | Continue with the guide. |
+| Someone changed `max_retries` from 3 to 1 | `review_evidence`, naming `settings.toml` | Reopen the file before documenting the default. |
+
+Reproduce both results with Python 3.11+ in a temporary sample project. This runs the real CLI locally and needs no installation or API key.
+
+```sh
+git clone https://github.com/lesue1/forkgloss.git
+cd forkgloss
+python examples/checkpoint_walkthrough.py
+```
+
+We also tried it on Forkgloss's own release. A fresh Codex session inherited an accurate note about v0.2.1, caught that the Python package had changed, and ran the new installed command before writing the instructions. [Read the handoff and reproduce the file check](docs/checkpoint-takeover.md).
+
+Tried this in your project? [Report what happened](https://github.com/lesue1/forkgloss/issues/new?title=Checkpoint%20field%20report). Tell us what changed, what Forkgloss flagged or missed, and whether that affected what you did next. Please omit private code, paths and chat transcripts.
+
+## Pass an open question to the next assistant
 
 Suppose a user says to include a two-byte header in a ten-byte limit. One four-byte record fits either way. Send **two** four-byte records and the meaning of “header” matters.
 
@@ -11,17 +34,21 @@ Suppose a user says to include a two-byte header in a ten-byte limit. One four-b
 | One 4-byte record | 6 bytes, fits | 6 bytes, fits | `agree` for this input |
 | Two 4-byte records | 10 bytes, fits | 12 bytes, too large | `ask`, with the question and both results |
 
-[Compare actual model replies](https://lesue1.github.io/forkgloss/receiver-lab.html) · [Try the witness lab](https://lesue1.github.io/forkgloss/witness-lab.html) · [Budget handoff](https://lesue1.github.io/forkgloss/offline-handoff.html) · [Code patch replay](https://lesue1.github.io/forkgloss/draft-review.html) · [中文指南](docs/zh.md)
+[Try a cache boundary](https://lesue1.github.io/forkgloss/witness-lab.html) · [Replay a real code patch](https://lesue1.github.io/forkgloss/draft-review.html) · [Compare actual model replies](https://lesue1.github.io/forkgloss/receiver-lab.html) · [Budget handoff](https://lesue1.github.io/forkgloss/offline-handoff.html)
 
 ## Save work and switch assistants
 
-Version 0.3.0 of the Python source package includes a project checkpoint workflow. Save the goal, progress and next steps, choose files whose contents matter, and let the next assistant check those files when it resumes. An existing executable decision or draft can travel with the checkpoint. Older 0.2.1 release wheels do not include these commands; use this source checkout unless a 0.3.0 or newer wheel is available.
+Install the [v0.3.0 Python wheel](https://github.com/lesue1/forkgloss/releases/tag/v0.3.0) in a virtual environment. The core CLI runs offline after installation.
 
-Install from a cloned checkout with `python -m pip install .`, then run these commands in a project containing a `README.md`:
+```sh
+python -m pip install https://github.com/lesue1/forkgloss/releases/download/v0.3.0/forkgloss-0.3.0-py3-none-any.whl
+```
+
+In your own project, choose the files your progress note relies on. For a project with a `README.md`, try these commands:
 
 ```sh
 forkgloss save --repo . --goal "Finish the project setup" --summary "The instructions are drafted; the fresh-install check is pending." --next-step "Test the documented installation." --file README.md
-forkgloss resume --repo .
+forkgloss resume --repo . --format markdown
 ```
 
 The checkpoint is saved in `.forkgloss/checkpoint.json`. A changed file produces `review_evidence`; an intact snapshot produces `ready`, while an attached unresolved decision stays unresolved. Each update must include the `revision` returned by `resume` as `--expected-revision`, so another assistant's progress cannot be silently overwritten.
@@ -32,11 +59,9 @@ This saves authored task context and checks declared file hashes. It does not tr
 
 ## Run it in a minute
 
-Clone the repository and run the Python 3.11+ reference implementation. It uses the standard library.
+To find an input that distinguishes the header rules above, run the Python reference implementation from the Forkgloss checkout.
 
 ```sh
-git clone https://github.com/lesue1/forkgloss.git
-cd forkgloss
 python handoff.py witness examples/headers.handoff.json examples/scenarios.json --repo examples/repo
 ```
 
