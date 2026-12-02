@@ -127,4 +127,4 @@ Save/resume exit 0 for `ready` and 2 for `review_evidence` or `no_checkpoint`. `
 
 A save can persist the new task context and then return exit 2 because an attached decision's older evidence still needs review. Read the returned revision and report before retrying; exit 2 does not mean that nothing was written.
 
-The checkpoint contains one current task context and at most one decision or draft. Use the existing [portable notes](../README.md#verify-a-portable-note-before-resuming) when you need a self-contained readable decision document. The [research roadmap](../ROADMAP.md) still calls for independent tests of whether these handoffs improve actual patches.
+The checkpoint contains one current task context and at most one decision or draft. Use the existing [portable notes](advanced.md#verify-a-portable-note-before-resuming) when you need a self-contained readable decision document. The [research roadmap](../ROADMAP.md) still calls for independent tests of whether these handoffs improve actual patches.
