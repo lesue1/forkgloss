@@ -18,7 +18,7 @@ For an assistant that launches local MCP servers, install the optional MCP depen
 python -m pip install ".[mcp]"
 ```
 
-If [GitHub Releases](https://github.com/lesue1/forkgloss/releases) lists a 0.3.0 or newer wheel, that wheel also includes this workflow. Otherwise install from the current source checkout above. A package version in the source tree does not imply that its release assets have been published. These instructions do not require a PyPI release. The core SDK, command-line checkpoint workflow and note tools have no runtime dependencies. The MCP extra accepts official Python SDK versions from 1.29 up to, but excluding, 3.0.
+For the core CLI without a source checkout, install the [v0.3.0 release wheel](https://github.com/lesue1/forkgloss/releases/download/v0.3.0/forkgloss-0.3.0-py3-none-any.whl) with `python -m pip install` followed by its URL or downloaded path. The core SDK, command-line checkpoint workflow and note tools have no runtime dependencies. The optional MCP extra accepts official Python SDK versions from 1.29 up to, but excluding, 3.0.
 
 On Windows, `py -3.11` can replace `python` when selecting your interpreter. In an activated virtual environment, use `python`. The examples below are single-line commands that also work in PowerShell. Quote project paths containing spaces.
 

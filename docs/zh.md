@@ -2,12 +2,12 @@
 
 ## 先把自己的项目接起来
 
-当前 0.3.0 Python 源码包包含“保存进度 → 换助手 → 核对文件 → 接着做”的工作流。可以先保存普通项目进度，有需要时再附上原来的可执行需求规则。你不必为了保存进度而学习规则语法。旧版 0.2.1 wheel 不含这些命令；若 Releases 还没有 0.3.0 或更新的安装包，请按下面的方法安装当前源码。
+**[免安装试一次交接](https://lesue1.github.io/forkgloss/checkpoint.html)**。上一个助手说“客户端默认重试 3 次”，准备让你接着写文档。点一下，把配置改成 1 次，再看下一个助手接手时，Forkgloss 会提醒它打开哪个文件。网页展示真实命令的两次输出，不会读取你的项目。
 
-在下载的 Forkgloss 源码目录中安装一次，需要 Python 3.11+：
+要在自己的项目用，需要 Python 3.11 或更新版本。进入虚拟环境，安装 [v0.3.0 预发行版](https://github.com/lesue1/forkgloss/releases/tag/v0.3.0) 的 Python 包：
 
 ```sh
-python -m pip install .
+python -m pip install https://github.com/lesue1/forkgloss/releases/download/v0.3.0/forkgloss-0.3.0-py3-none-any.whl
 ```
 
 然后切到自己的项目目录。下面以有 `README.md` 的项目为例；`--file` 换成你希望接手者核对的实际文件，可以重复写多个：
